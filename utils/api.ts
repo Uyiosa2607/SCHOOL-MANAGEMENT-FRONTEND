@@ -11,7 +11,7 @@ interface QueueItem {
 }
 
 const api: AxiosInstance = axios.create({
-  baseURL: "http://localhost:4001",
+  baseURL: "http://localhost:4001/api/v1",
   timeout: 10000,
   withCredentials: true, // Enable sending cookies with all requests
 });

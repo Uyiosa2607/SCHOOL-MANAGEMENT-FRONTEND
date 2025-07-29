@@ -1,13 +1,25 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
+import type React from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -15,9 +27,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import {
   BookOpen,
   FileText,
@@ -37,12 +56,11 @@ import {
   Eye,
   MessageSquare,
   GraduationCap,
-} from "lucide-react"
-import DashboardLayout from "@/components/dashboard-layout"
+} from "lucide-react";
+import DashboardLayout from "@/components/dashboard-layout";
 
 interface TeacherDashboardProps {
-  user: any
-  onLogout: () => void
+  user: any;
 }
 
 const teacherData = {
@@ -63,8 +81,20 @@ const teacherData = {
           guardianPhone: "+1234567890",
           status: "Active",
           scores: [
-            { subject: "Mathematics", score: 85, maxScore: 100, date: "2024-01-15", teacher: "Jane Teacher" },
-            { subject: "Physics", score: 78, maxScore: 100, date: "2024-01-14", teacher: "Jane Teacher" },
+            {
+              subject: "Mathematics",
+              score: 85,
+              maxScore: 100,
+              date: "2024-01-15",
+              teacher: "Jane Teacher",
+            },
+            {
+              subject: "Physics",
+              score: 78,
+              maxScore: 100,
+              date: "2024-01-14",
+              teacher: "Jane Teacher",
+            },
           ],
           assignments: [
             {
@@ -116,8 +146,20 @@ const teacherData = {
           guardianPhone: "+1234567891",
           status: "Active",
           scores: [
-            { subject: "Mathematics", score: 78, maxScore: 100, date: "2024-01-15", teacher: "Jane Teacher" },
-            { subject: "Physics", score: 82, maxScore: 100, date: "2024-01-14", teacher: "Jane Teacher" },
+            {
+              subject: "Mathematics",
+              score: 78,
+              maxScore: 100,
+              date: "2024-01-15",
+              teacher: "Jane Teacher",
+            },
+            {
+              subject: "Physics",
+              score: 82,
+              maxScore: 100,
+              date: "2024-01-14",
+              teacher: "Jane Teacher",
+            },
           ],
           assignments: [
             {
@@ -162,8 +204,20 @@ const teacherData = {
           guardianPhone: "+1234567892",
           status: "Active",
           scores: [
-            { subject: "Mathematics", score: 92, maxScore: 100, date: "2024-01-15", teacher: "Jane Teacher" },
-            { subject: "Physics", score: 88, maxScore: 100, date: "2024-01-14", teacher: "Jane Teacher" },
+            {
+              subject: "Mathematics",
+              score: 92,
+              maxScore: 100,
+              date: "2024-01-15",
+              teacher: "Jane Teacher",
+            },
+            {
+              subject: "Physics",
+              score: 88,
+              maxScore: 100,
+              date: "2024-01-14",
+              teacher: "Jane Teacher",
+            },
           ],
           assignments: [
             {
@@ -214,8 +268,20 @@ const teacherData = {
           guardianPhone: "+1234567893",
           status: "Active",
           scores: [
-            { subject: "Mathematics", score: 90, maxScore: 100, date: "2024-01-15", teacher: "Jane Teacher" },
-            { subject: "Physics", score: 85, maxScore: 100, date: "2024-01-14", teacher: "Jane Teacher" },
+            {
+              subject: "Mathematics",
+              score: 90,
+              maxScore: 100,
+              date: "2024-01-15",
+              teacher: "Jane Teacher",
+            },
+            {
+              subject: "Physics",
+              score: 85,
+              maxScore: 100,
+              date: "2024-01-14",
+              teacher: "Jane Teacher",
+            },
           ],
           assignments: [
             {
@@ -243,8 +309,20 @@ const teacherData = {
           guardianPhone: "+1234567894",
           status: "Active",
           scores: [
-            { subject: "Mathematics", score: 75, maxScore: 100, date: "2024-01-15", teacher: "Jane Teacher" },
-            { subject: "Physics", score: 80, maxScore: 100, date: "2024-01-14", teacher: "Jane Teacher" },
+            {
+              subject: "Mathematics",
+              score: 75,
+              maxScore: 100,
+              date: "2024-01-15",
+              teacher: "Jane Teacher",
+            },
+            {
+              subject: "Physics",
+              score: 80,
+              maxScore: 100,
+              date: "2024-01-14",
+              teacher: "Jane Teacher",
+            },
           ],
           assignments: [
             {
@@ -277,15 +355,23 @@ const teacherData = {
     { id: "subject-1", name: "Mathematics", teacherId: "teacher-1" },
     { id: "subject-2", name: "Physics", teacherId: "teacher-1" },
   ],
-}
+};
 
-export default function TeacherDashboard({ user, onLogout }: TeacherDashboardProps) {
-  const [activeTab, setActiveTab] = useState("classrooms")
+export default function TeacherDashboard({
+  user,
+  onLogout,
+}: TeacherDashboardProps) {
+  const [activeTab, setActiveTab] = useState("classrooms");
 
   const [subjects, setSubjects] = useState([
-    { id: 1, name: "Mathematics", teacherId: "teacher-1", createdAt: "2024-01-15" },
+    {
+      id: 1,
+      name: "Mathematics",
+      teacherId: "teacher-1",
+      createdAt: "2024-01-15",
+    },
     { id: 2, name: "Physics", teacherId: "teacher-1", createdAt: "2024-01-15" },
-  ])
+  ]);
 
   const [assignments, setAssignments] = useState([
     {
@@ -313,12 +399,24 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
         },
       ],
     },
-  ])
+  ]);
 
   const [scores, setScores] = useState([
-    { id: "score-1", studentId: "student-1", studentName: "Alice Johnson", subjectId: "subject-1", score: 85 },
-    { id: "score-2", studentId: "student-2", studentName: "Bob Smith", subjectId: "subject-1", score: 78 },
-  ])
+    {
+      id: "score-1",
+      studentId: "student-1",
+      studentName: "Alice Johnson",
+      subjectId: "subject-1",
+      score: 85,
+    },
+    {
+      id: "score-2",
+      studentId: "student-2",
+      studentName: "Bob Smith",
+      subjectId: "subject-1",
+      score: 78,
+    },
+  ]);
 
   const [classAnnouncements, setClassAnnouncements] = useState([
     {
@@ -332,7 +430,7 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
       targetAudience: "Students",
       createdBy: "Jane Teacher",
     },
-  ])
+  ]);
 
   const [schedules, setSchedules] = useState([
     {
@@ -349,7 +447,7 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
       isCompleted: false,
       createdBy: "Jane Teacher",
     },
-  ])
+  ]);
 
   const [materials, setMaterials] = useState([
     {
@@ -359,14 +457,38 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
       type: "PDF",
       uploadDate: "2024-01-15",
     },
-    { id: 2, title: "Physics Lab Manual", subject: "Physics", type: "Document", uploadDate: "2024-01-14" },
-  ])
+    {
+      id: 2,
+      title: "Physics Lab Manual",
+      subject: "Physics",
+      type: "Document",
+      uploadDate: "2024-01-14",
+    },
+  ]);
 
   const [students, setStudents] = useState([
-    { id: 1, name: "Alice Johnson", class: "Grade 10A", attendance: "PRESENT", score: 85 },
-    { id: 2, name: "Bob Smith", class: "Grade 10A", attendance: "ABSENT", score: 78 },
-    { id: 3, name: "Charlie Brown", class: "Grade 10A", attendance: "LATE", score: 92 },
-  ])
+    {
+      id: 1,
+      name: "Alice Johnson",
+      class: "Grade 10A",
+      attendance: "PRESENT",
+      score: 85,
+    },
+    {
+      id: 2,
+      name: "Bob Smith",
+      class: "Grade 10A",
+      attendance: "ABSENT",
+      score: 78,
+    },
+    {
+      id: 3,
+      name: "Charlie Brown",
+      class: "Grade 10A",
+      attendance: "LATE",
+      score: 92,
+    },
+  ]);
 
   const sidebarItems = [
     { id: "classrooms", label: "My Classrooms", icon: BookOpen },
@@ -378,43 +500,53 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
     { id: "events", label: "Class Events", icon: Calendar },
     { id: "announcements", label: "Class Announcements", icon: Bell },
     { id: "materials", label: "Materials", icon: Upload },
-  ]
+  ];
 
   const getAttendanceIcon = (status: string) => {
     switch (status) {
       case "PRESENT":
-        return <CheckCircle className="w-4 h-4 text-green-500" />
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
       case "ABSENT":
-        return <XCircle className="w-4 h-4 text-red-500" />
+        return <XCircle className="w-4 h-4 text-red-500" />;
       case "LATE":
-        return <Clock className="w-4 h-4 text-yellow-500" />
+        return <Clock className="w-4 h-4 text-yellow-500" />;
       case "EXCUSED":
-        return <AlertCircle className="w-4 h-4 text-blue-500" />
+        return <AlertCircle className="w-4 h-4 text-blue-500" />;
       default:
-        return null
+        return null;
     }
-  }
+  };
 
   const handleAttendanceChange = (studentId: number, newStatus: string) => {
-    setStudents(students.map((student) => (student.id === studentId ? { ...student, attendance: newStatus } : student)))
-  }
+    setStudents(
+      students.map((student) =>
+        student.id === studentId
+          ? { ...student, attendance: newStatus }
+          : student
+      )
+    );
+  };
 
   const saveAttendance = () => {
-    alert("Attendance saved successfully!")
-  }
+    alert("Attendance saved successfully!");
+  };
 
   const handleUpdateSubject = (id: number, updatedData: any) => {
-    setSubjects(subjects.map((subject) => (subject.id === id ? { ...subject, ...updatedData } : subject)))
-  }
+    setSubjects(
+      subjects.map((subject) =>
+        subject.id === id ? { ...subject, ...updatedData } : subject
+      )
+    );
+  };
 
   const handleDeleteSubject = (id: number) => {
-    setSubjects(subjects.filter((subject) => subject.id !== id))
-  }
+    setSubjects(subjects.filter((subject) => subject.id !== id));
+  };
 
   const handleAddRemark = (studentId: string, remarkData: any) => {
     // In a real app, this would update the backend
-    alert(`Remark added for student: ${remarkData.remark}`)
-  }
+    alert(`Remark added for student: ${remarkData.remark}`);
+  };
 
   return (
     <DashboardLayout
@@ -426,7 +558,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
     >
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h1 className="text-3xl font-bold text-blue-900">Teacher Dashboard</h1>
+          <h1 className="text-3xl font-bold text-blue-900">
+            Teacher Dashboard
+          </h1>
           <Button
             onClick={onLogout}
             variant="outline"
@@ -444,23 +578,35 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
               {teacherData.classrooms.map((classroom) => (
                 <Card key={classroom.id} className="border-blue-100">
                   <CardHeader>
-                    <CardTitle className="text-blue-900">{classroom.name}</CardTitle>
-                    <CardDescription>{classroom.students.length} students</CardDescription>
+                    <CardTitle className="text-blue-900">
+                      {classroom.name}
+                    </CardTitle>
+                    <CardDescription>
+                      {classroom.students.length} students
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-2">
                       <h4 className="font-medium text-blue-700">Students:</h4>
                       <div className="space-y-1">
                         {classroom.students.slice(0, 3).map((student) => (
-                          <div key={student.id} className="text-sm text-gray-600">
+                          <div
+                            key={student.id}
+                            className="text-sm text-gray-600"
+                          >
                             {student.fullName}
                           </div>
                         ))}
                         {classroom.students.length > 3 && (
-                          <div className="text-sm text-gray-500">+{classroom.students.length - 3} more students</div>
+                          <div className="text-sm text-gray-500">
+                            +{classroom.students.length - 3} more students
+                          </div>
                         )}
                       </div>
-                      <ViewClassroomStudentsDialog classroom={classroom} onAddRemark={handleAddRemark} />
+                      <ViewClassroomStudentsDialog
+                        classroom={classroom}
+                        onAddRemark={handleAddRemark}
+                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -471,7 +617,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
 
         {activeTab === "students" && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-blue-900">Student Management</h2>
+            <h2 className="text-2xl font-bold text-blue-900">
+              Student Management
+            </h2>
 
             <div className="grid gap-6">
               {teacherData.classrooms.map((classroom) => (
@@ -481,7 +629,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                       <BookOpen className="w-5 h-5" />
                       {classroom.name}
                     </CardTitle>
-                    <CardDescription>{classroom.students.length} students in this classroom</CardDescription>
+                    <CardDescription>
+                      {classroom.students.length} students in this classroom
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="overflow-x-auto">
@@ -498,12 +648,18 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                         <TableBody>
                           {classroom.students.map((student) => (
                             <TableRow key={student.id}>
-                              <TableCell className="font-medium">{student.fullName}</TableCell>
+                              <TableCell className="font-medium">
+                                {student.fullName}
+                              </TableCell>
                               <TableCell>{student.email}</TableCell>
                               <TableCell>{student.guardianName}</TableCell>
                               <TableCell>
                                 <Badge
-                                  variant={student.status === "Active" ? "default" : "secondary"}
+                                  variant={
+                                    student.status === "Active"
+                                      ? "default"
+                                      : "secondary"
+                                  }
                                   className="bg-blue-100 text-blue-800"
                                 >
                                   {student.status}
@@ -512,7 +668,10 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                               <TableCell>
                                 <div className="flex space-x-2">
                                   <ViewStudentDetailDialog student={student} />
-                                  <AddRemarkDialog student={student} onAddRemark={handleAddRemark} />
+                                  <AddRemarkDialog
+                                    student={student}
+                                    onAddRemark={handleAddRemark}
+                                  />
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -532,7 +691,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <h2 className="text-2xl font-bold text-blue-900">My Subjects</h2>
               <CreateSubjectDialog
-                onSubjectCreated={(newSubject) => setSubjects([...subjects, { ...newSubject, id: Date.now() }])}
+                onSubjectCreated={(newSubject) =>
+                  setSubjects([...subjects, { ...newSubject, id: Date.now() }])
+                }
               />
             </div>
 
@@ -553,15 +714,23 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                     <TableBody>
                       {subjects.map((subject) => (
                         <TableRow key={subject.id}>
-                          <TableCell className="font-medium">{subject.name}</TableCell>
+                          <TableCell className="font-medium">
+                            {subject.name}
+                          </TableCell>
                           <TableCell>{subject.createdAt}</TableCell>
                           <TableCell>
                             <div className="flex space-x-2">
                               <EditSubjectDialog
                                 subject={subject}
-                                onUpdate={(data) => handleUpdateSubject(subject.id, data)}
+                                onUpdate={(data) =>
+                                  handleUpdateSubject(subject.id, data)
+                                }
                               />
-                              <Button size="sm" variant="outline" onClick={() => handleDeleteSubject(subject.id)}>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDeleteSubject(subject.id)}
+                              >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
@@ -582,7 +751,10 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
               <h2 className="text-2xl font-bold text-blue-900">Assignments</h2>
               <CreateAssignmentDialog
                 onAssignmentCreated={(newAssignment) =>
-                  setAssignments([...assignments, { ...newAssignment, id: Date.now(), submissions: [] }])
+                  setAssignments([
+                    ...assignments,
+                    { ...newAssignment, id: Date.now(), submissions: [] },
+                  ])
                 }
               />
             </div>
@@ -606,11 +778,16 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                     <TableBody>
                       {assignments.map((assignment) => (
                         <TableRow key={assignment.id}>
-                          <TableCell className="font-medium">{assignment.title}</TableCell>
+                          <TableCell className="font-medium">
+                            {assignment.title}
+                          </TableCell>
                           <TableCell>{assignment.className}</TableCell>
                           <TableCell>{assignment.createdAt}</TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                            <Badge
+                              variant="outline"
+                              className="bg-blue-50 text-blue-700"
+                            >
                               {assignment.submissions.length} submissions
                             </Badge>
                           </TableCell>
@@ -630,9 +807,16 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
         {activeTab === "scoring" && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h2 className="text-2xl font-bold text-blue-900">Student Scoring</h2>
+              <h2 className="text-2xl font-bold text-blue-900">
+                Student Scoring
+              </h2>
               <CreateScoreDialog
-                onScoreCreated={(newScore) => setScores([...scores, { ...newScore, id: Date.now().toString() }])}
+                onScoreCreated={(newScore) =>
+                  setScores([
+                    ...scores,
+                    { ...newScore, id: Date.now().toString() },
+                  ])
+                }
               />
             </div>
 
@@ -654,10 +838,15 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                     <TableBody>
                       {scores.map((score) => (
                         <TableRow key={score.id}>
-                          <TableCell className="font-medium">{score.studentName}</TableCell>
+                          <TableCell className="font-medium">
+                            {score.studentName}
+                          </TableCell>
                           <TableCell>Mathematics</TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                            <Badge
+                              variant="outline"
+                              className="bg-blue-50 text-blue-700"
+                            >
                               {score.score}/100
                             </Badge>
                           </TableCell>
@@ -681,13 +870,20 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <h2 className="text-2xl font-bold text-blue-900">Class Events</h2>
               <CreateEventDialog
-                onEventCreated={(newEvent) => setSchedules([...schedules, { ...newEvent, id: Date.now().toString() }])}
+                onEventCreated={(newEvent) =>
+                  setSchedules([
+                    ...schedules,
+                    { ...newEvent, id: Date.now().toString() },
+                  ])
+                }
               />
             </div>
 
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">Scheduled Events</CardTitle>
+                <CardTitle className="text-blue-900">
+                  Scheduled Events
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -707,11 +903,21 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                     <TableBody>
                       {schedules.map((schedule) => (
                         <TableRow key={schedule.id}>
-                          <TableCell className="font-medium">{schedule.title}</TableCell>
+                          <TableCell className="font-medium">
+                            {schedule.title}
+                          </TableCell>
                           <TableCell>
                             <Badge
-                              variant={schedule.type === "Exam" ? "destructive" : "default"}
-                              className={schedule.type === "Exam" ? "" : "bg-blue-100 text-blue-800"}
+                              variant={
+                                schedule.type === "Exam"
+                                  ? "destructive"
+                                  : "default"
+                              }
+                              className={
+                                schedule.type === "Exam"
+                                  ? ""
+                                  : "bg-blue-100 text-blue-800"
+                              }
                             >
                               {schedule.type}
                             </Badge>
@@ -722,8 +928,14 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                           <TableCell>{schedule.subject}</TableCell>
                           <TableCell>
                             <Badge
-                              variant={schedule.isCompleted ? "default" : "secondary"}
-                              className={schedule.isCompleted ? "bg-blue-100 text-blue-800" : ""}
+                              variant={
+                                schedule.isCompleted ? "default" : "secondary"
+                              }
+                              className={
+                                schedule.isCompleted
+                                  ? "bg-blue-100 text-blue-800"
+                                  : ""
+                              }
                             >
                               {schedule.isCompleted ? "Completed" : "Pending"}
                             </Badge>
@@ -737,7 +949,11 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                                 size="sm"
                                 variant="outline"
                                 onClick={() => {
-                                  setSchedules(schedules.filter((s) => s.id !== schedule.id))
+                                  setSchedules(
+                                    schedules.filter(
+                                      (s) => s.id !== schedule.id
+                                    )
+                                  );
                                 }}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -757,17 +973,24 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
         {activeTab === "announcements" && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h2 className="text-2xl font-bold text-blue-900">Classroom Announcements</h2>
+              <h2 className="text-2xl font-bold text-blue-900">
+                Classroom Announcements
+              </h2>
               <CreateClassAnnouncementDialog
                 onAnnouncementCreated={(newAnn) =>
-                  setClassAnnouncements([...classAnnouncements, { ...newAnn, id: Date.now().toString() }])
+                  setClassAnnouncements([
+                    ...classAnnouncements,
+                    { ...newAnn, id: Date.now().toString() },
+                  ])
                 }
               />
             </div>
 
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">All Announcements</CardTitle>
+                <CardTitle className="text-blue-900">
+                  All Announcements
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -785,7 +1008,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                     <TableBody>
                       {classAnnouncements.map((announcement) => (
                         <TableRow key={announcement.id}>
-                          <TableCell className="font-medium">{announcement.title}</TableCell>
+                          <TableCell className="font-medium">
+                            {announcement.title}
+                          </TableCell>
                           <TableCell>{announcement.className}</TableCell>
                           <TableCell>
                             <Badge
@@ -793,15 +1018,15 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                                 announcement.priority === "High"
                                   ? "destructive"
                                   : announcement.priority === "Medium"
-                                    ? "default"
-                                    : "secondary"
+                                  ? "default"
+                                  : "secondary"
                               }
                               className={
                                 announcement.priority === "High"
                                   ? ""
                                   : announcement.priority === "Medium"
-                                    ? "bg-blue-100 text-blue-800"
-                                    : ""
+                                  ? "bg-blue-100 text-blue-800"
+                                  : ""
                               }
                             >
                               {announcement.priority}
@@ -816,16 +1041,22 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                                 onUpdate={(data) => {
                                   setClassAnnouncements(
                                     classAnnouncements.map((ann) =>
-                                      ann.id === announcement.id ? { ...ann, ...data } : ann,
-                                    ),
-                                  )
+                                      ann.id === announcement.id
+                                        ? { ...ann, ...data }
+                                        : ann
+                                    )
+                                  );
                                 }}
                               />
                               <Button
                                 size="sm"
                                 variant="outline"
                                 onClick={() => {
-                                  setClassAnnouncements(classAnnouncements.filter((ann) => ann.id !== announcement.id))
+                                  setClassAnnouncements(
+                                    classAnnouncements.filter(
+                                      (ann) => ann.id !== announcement.id
+                                    )
+                                  );
                                 }}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -845,7 +1076,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
         {activeTab === "attendance" && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h2 className="text-2xl font-bold text-blue-900">Attendance Management</h2>
+              <h2 className="text-2xl font-bold text-blue-900">
+                Attendance Management
+              </h2>
               <div className="flex flex-col sm:flex-row gap-2">
                 <Select defaultValue="10a">
                   <SelectTrigger className="w-full sm:w-40 border-blue-200">
@@ -862,7 +1095,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
 
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">Student Attendance</CardTitle>
+                <CardTitle className="text-blue-900">
+                  Student Attendance
+                </CardTitle>
                 <CardDescription>Mark attendance for today</CardDescription>
               </CardHeader>
               <CardContent>
@@ -879,7 +1114,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                     <TableBody>
                       {students.map((student) => (
                         <TableRow key={student.id}>
-                          <TableCell className="font-medium">{student.name}</TableCell>
+                          <TableCell className="font-medium">
+                            {student.name}
+                          </TableCell>
                           <TableCell>{student.class}</TableCell>
                           <TableCell>
                             <div className="flex items-center space-x-2">
@@ -890,7 +1127,9 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                           <TableCell>
                             <Select
                               value={student.attendance}
-                              onValueChange={(value) => handleAttendanceChange(student.id, value)}
+                              onValueChange={(value) =>
+                                handleAttendanceChange(student.id, value)
+                              }
                             >
                               <SelectTrigger className="w-32 border-blue-200">
                                 <SelectValue />
@@ -909,7 +1148,10 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                   </Table>
                 </div>
                 <div className="mt-4">
-                  <Button onClick={saveAttendance} className="bg-blue-600 hover:bg-blue-700 text-white">
+                  <Button
+                    onClick={saveAttendance}
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                  >
                     <Save className="w-4 h-4 mr-2" />
                     Save Attendance
                   </Button>
@@ -922,15 +1164,24 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
         {activeTab === "materials" && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h2 className="text-2xl font-bold text-blue-900">Subject Materials</h2>
+              <h2 className="text-2xl font-bold text-blue-900">
+                Subject Materials
+              </h2>
               <UploadMaterialDialog
-                onMaterialUploaded={(newMaterial) => setMaterials([...materials, { ...newMaterial, id: Date.now() }])}
+                onMaterialUploaded={(newMaterial) =>
+                  setMaterials([
+                    ...materials,
+                    { ...newMaterial, id: Date.now() },
+                  ])
+                }
               />
             </div>
 
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">Uploaded Materials</CardTitle>
+                <CardTitle className="text-blue-900">
+                  Uploaded Materials
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -947,10 +1198,15 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
                     <TableBody>
                       {materials.map((material) => (
                         <TableRow key={material.id}>
-                          <TableCell className="font-medium">{material.title}</TableCell>
+                          <TableCell className="font-medium">
+                            {material.title}
+                          </TableCell>
                           <TableCell>{material.subject}</TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                            <Badge
+                              variant="outline"
+                              className="bg-blue-50 text-blue-700"
+                            >
                               {material.type}
                             </Badge>
                           </TableCell>
@@ -976,20 +1232,25 @@ export default function TeacherDashboard({ user, onLogout }: TeacherDashboardPro
         )}
       </div>
     </DashboardLayout>
-  )
+  );
 }
 
 // Enhanced Classroom Students Dialog
 function ViewClassroomStudentsDialog({
   classroom,
   onAddRemark,
-}: { classroom: any; onAddRemark: (studentId: string, remarkData: any) => void }) {
-  const [open, setOpen] = useState(false)
+}: {
+  classroom: any;
+  onAddRemark: (studentId: string, remarkData: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="mt-2 bg-blue-600 hover:bg-blue-700 text-white">View All Students</Button>
+        <Button className="mt-2 bg-blue-600 hover:bg-blue-700 text-white">
+          View All Students
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-w-6xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
@@ -997,13 +1258,17 @@ function ViewClassroomStudentsDialog({
             <BookOpen className="w-5 h-5" />
             {classroom.name} - Student Details
           </DialogTitle>
-          <DialogDescription>Complete student information and management</DialogDescription>
+          <DialogDescription>
+            Complete student information and management
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
           <Card className="border-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg text-blue-900">Students in {classroom.name}</CardTitle>
+              <CardTitle className="text-lg text-blue-900">
+                Students in {classroom.name}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
@@ -1020,12 +1285,18 @@ function ViewClassroomStudentsDialog({
                   <TableBody>
                     {classroom.students.map((student: any) => (
                       <TableRow key={student.id}>
-                        <TableCell className="font-medium">{student.fullName}</TableCell>
+                        <TableCell className="font-medium">
+                          {student.fullName}
+                        </TableCell>
                         <TableCell>{student.email}</TableCell>
                         <TableCell>{student.guardianName}</TableCell>
                         <TableCell>
                           <Badge
-                            variant={student.status === "Active" ? "default" : "secondary"}
+                            variant={
+                              student.status === "Active"
+                                ? "default"
+                                : "secondary"
+                            }
                             className="bg-blue-100 text-blue-800"
                           >
                             {student.status}
@@ -1034,7 +1305,10 @@ function ViewClassroomStudentsDialog({
                         <TableCell>
                           <div className="flex space-x-2">
                             <ViewStudentDetailDialog student={student} />
-                            <AddRemarkDialog student={student} onAddRemark={onAddRemark} />
+                            <AddRemarkDialog
+                              student={student}
+                              onAddRemark={onAddRemark}
+                            />
                           </div>
                         </TableCell>
                       </TableRow>
@@ -1047,17 +1321,21 @@ function ViewClassroomStudentsDialog({
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 // Enhanced Student Detail Dialog for Teachers
 function ViewStudentDetailDialog({ student }: { student: any }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
           <Eye className="w-4 h-4" />
         </Button>
       </DialogTrigger>
@@ -1067,14 +1345,18 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
             <GraduationCap className="w-5 h-5" />
             Student Details - {student.fullName}
           </DialogTitle>
-          <DialogDescription>Complete academic and personal information</DialogDescription>
+          <DialogDescription>
+            Complete academic and personal information
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Personal Information */}
           <Card className="border-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg text-blue-900">Personal Information</CardTitle>
+              <CardTitle className="text-lg text-blue-900">
+                Personal Information
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 gap-4">
@@ -1083,13 +1365,17 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                   <p className="text-sm text-gray-600">{student.email}</p>
                 </div>
                 <div>
-                  <Label className="font-medium text-blue-700">Birth Date:</Label>
+                  <Label className="font-medium text-blue-700">
+                    Birth Date:
+                  </Label>
                   <p className="text-sm text-gray-600">{student.birthDate}</p>
                 </div>
                 <div>
                   <Label className="font-medium text-blue-700">Status:</Label>
                   <Badge
-                    variant={student.status === "Active" ? "default" : "secondary"}
+                    variant={
+                      student.status === "Active" ? "default" : "secondary"
+                    }
                     className="bg-blue-100 text-blue-800"
                   >
                     {student.status}
@@ -1097,11 +1383,19 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                 </div>
               </div>
               <div className="mt-4">
-                <Label className="font-medium text-blue-700">Guardian Information:</Label>
+                <Label className="font-medium text-blue-700">
+                  Guardian Information:
+                </Label>
                 <div className="mt-2 space-y-1">
-                  <p className="text-sm text-gray-600">Name: {student.guardianName}</p>
-                  <p className="text-sm text-gray-600">Email: {student.guardianEmail}</p>
-                  <p className="text-sm text-gray-600">Phone: {student.guardianPhone}</p>
+                  <p className="text-sm text-gray-600">
+                    Name: {student.guardianName}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Email: {student.guardianEmail}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Phone: {student.guardianPhone}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -1110,7 +1404,9 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
           {/* Academic Scores */}
           <Card className="border-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg text-blue-900">Academic Scores</CardTitle>
+              <CardTitle className="text-lg text-blue-900">
+                Academic Scores
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
@@ -1126,14 +1422,20 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                   <TableBody>
                     {student.scores.map((score: any, index: number) => (
                       <TableRow key={index}>
-                        <TableCell className="font-medium">{score.subject}</TableCell>
+                        <TableCell className="font-medium">
+                          {score.subject}
+                        </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-2">
                             <span>
                               {score.score}/{score.maxScore}
                             </span>
-                            <Badge variant="outline" className="bg-blue-50 text-blue-700">
-                              {Math.round((score.score / score.maxScore) * 100)}%
+                            <Badge
+                              variant="outline"
+                              className="bg-blue-50 text-blue-700"
+                            >
+                              {Math.round((score.score / score.maxScore) * 100)}
+                              %
                             </Badge>
                           </div>
                         </TableCell>
@@ -1150,7 +1452,9 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
           {/* Assignments */}
           <Card className="border-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg text-blue-900">Assignments</CardTitle>
+              <CardTitle className="text-lg text-blue-900">
+                Assignments
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
@@ -1167,12 +1471,22 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                   <TableBody>
                     {student.assignments.map((assignment: any) => (
                       <TableRow key={assignment.id}>
-                        <TableCell className="font-medium">{assignment.title}</TableCell>
+                        <TableCell className="font-medium">
+                          {assignment.title}
+                        </TableCell>
                         <TableCell>{assignment.subject}</TableCell>
                         <TableCell>
                           <Badge
-                            variant={assignment.status === "Submitted" ? "default" : "secondary"}
-                            className={assignment.status === "Submitted" ? "bg-blue-100 text-blue-800" : ""}
+                            variant={
+                              assignment.status === "Submitted"
+                                ? "default"
+                                : "secondary"
+                            }
+                            className={
+                              assignment.status === "Submitted"
+                                ? "bg-blue-100 text-blue-800"
+                                : ""
+                            }
                           >
                             {assignment.status}
                           </Badge>
@@ -1180,7 +1494,10 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                         <TableCell>{assignment.dueDate}</TableCell>
                         <TableCell>
                           {assignment.score ? (
-                            <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                            <Badge
+                              variant="outline"
+                              className="bg-blue-50 text-blue-700"
+                            >
                               {assignment.score}/100
                             </Badge>
                           ) : (
@@ -1198,7 +1515,9 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
           {/* Teacher Remarks */}
           <Card className="border-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg text-blue-900">Teacher Remarks</CardTitle>
+              <CardTitle className="text-lg text-blue-900">
+                Teacher Remarks
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -1207,16 +1526,24 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                     <div key={remark.id} className="p-4 bg-blue-50 rounded-lg">
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <p className="font-medium text-blue-900">{remark.subject}</p>
-                          <p className="text-sm text-blue-700">by {remark.teacher}</p>
+                          <p className="font-medium text-blue-900">
+                            {remark.subject}
+                          </p>
+                          <p className="text-sm text-blue-700">
+                            by {remark.teacher}
+                          </p>
                         </div>
-                        <span className="text-xs text-gray-500">{remark.date}</span>
+                        <span className="text-xs text-gray-500">
+                          {remark.date}
+                        </span>
                       </div>
                       <p className="text-sm text-gray-700">{remark.remark}</p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-center text-gray-500 py-4">No remarks yet</p>
+                  <p className="text-center text-gray-500 py-4">
+                    No remarks yet
+                  </p>
                 )}
               </div>
             </CardContent>
@@ -1225,7 +1552,9 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
           {/* Attendance */}
           <Card className="border-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg text-blue-900">Recent Attendance</CardTitle>
+              <CardTitle className="text-lg text-blue-900">
+                Recent Attendance
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
@@ -1248,10 +1577,14 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                               record.status === "PRESENT"
                                 ? "default"
                                 : record.status === "LATE"
-                                  ? "secondary"
-                                  : "destructive"
+                                ? "secondary"
+                                : "destructive"
                             }
-                            className={record.status === "PRESENT" ? "bg-blue-100 text-blue-800" : ""}
+                            className={
+                              record.status === "PRESENT"
+                                ? "bg-blue-100 text-blue-800"
+                                : ""
+                            }
                           >
                             {record.status}
                           </Badge>
@@ -1266,53 +1599,69 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 // Add Remark Dialog
 function AddRemarkDialog({
   student,
   onAddRemark,
-}: { student: any; onAddRemark: (studentId: string, remarkData: any) => void }) {
-  const [open, setOpen] = useState(false)
+}: {
+  student: any;
+  onAddRemark: (studentId: string, remarkData: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     subject: "",
     remark: "",
     date: new Date().toISOString().split("T")[0],
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     onAddRemark(student.id, {
       ...formData,
       teacher: "Jane Teacher", // In real app, get from user context
-    })
+    });
     setFormData({
       subject: "",
       remark: "",
       date: new Date().toISOString().split("T")[0],
-    })
-    setOpen(false)
-  }
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
           <MessageSquare className="w-4 h-4" />
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Add Remark for {student.fullName}</DialogTitle>
-          <DialogDescription>Add a teacher remark or comment about this student</DialogDescription>
+          <DialogTitle className="text-blue-900">
+            Add Remark for {student.fullName}
+          </DialogTitle>
+          <DialogDescription>
+            Add a teacher remark or comment about this student
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="subject" className="text-blue-700">
               Subject
             </Label>
-            <Select value={formData.subject} onValueChange={(value) => setFormData({ ...formData, subject: value })}>
+            <Select
+              value={formData.subject}
+              onValueChange={(value) =>
+                setFormData({ ...formData, subject: value })
+              }
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select subject" />
               </SelectTrigger>
@@ -1332,7 +1681,9 @@ function AddRemarkDialog({
               id="remark"
               placeholder="Enter your remark about the student..."
               value={formData.remark}
-              onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, remark: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1346,36 +1697,49 @@ function AddRemarkDialog({
               id="date"
               type="date"
               value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Add Remark
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 // Keep all other existing dialog components with blue theme...
-function CreateSubjectDialog({ onSubjectCreated }: { onSubjectCreated: (subject: any) => void }) {
-  const [open, setOpen] = useState(false)
+function CreateSubjectDialog({
+  onSubjectCreated,
+}: {
+  onSubjectCreated: (subject: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     teacherId: "teacher-1",
     createdAt: new Date().toISOString().split("T")[0],
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onSubjectCreated(formData)
-    setFormData({ name: "", teacherId: "teacher-1", createdAt: new Date().toISOString().split("T")[0] })
-    setOpen(false)
-  }
+    e.preventDefault();
+    onSubjectCreated(formData);
+    setFormData({
+      name: "",
+      teacherId: "teacher-1",
+      createdAt: new Date().toISOString().split("T")[0],
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1387,7 +1751,9 @@ function CreateSubjectDialog({ onSubjectCreated }: { onSubjectCreated: (subject:
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Create New Subject</DialogTitle>
+          <DialogTitle className="text-blue-900">
+            Create New Subject
+          </DialogTitle>
           <DialogDescription>Add a new subject to teach</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -1399,38 +1765,53 @@ function CreateSubjectDialog({ onSubjectCreated }: { onSubjectCreated: (subject:
               id="name"
               placeholder="Enter subject name (e.g., Mathematics)"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Create Subject
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function EditSubjectDialog({ subject, onUpdate }: { subject: any; onUpdate: (data: any) => void }) {
-  const [open, setOpen] = useState(false)
+function EditSubjectDialog({
+  subject,
+  onUpdate,
+}: {
+  subject: any;
+  onUpdate: (data: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: subject.name,
     teacherId: subject.teacherId,
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onUpdate(formData)
-    setOpen(false)
-  }
+    e.preventDefault();
+    onUpdate(formData);
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
           <Edit className="w-4 h-4" />
         </Button>
       </DialogTrigger>
@@ -1447,43 +1828,52 @@ function EditSubjectDialog({ subject, onUpdate }: { subject: any; onUpdate: (dat
             <Input
               id="name"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Update Subject
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function CreateAssignmentDialog({ onAssignmentCreated }: { onAssignmentCreated: (assignment: any) => void }) {
-  const [open, setOpen] = useState(false)
+function CreateAssignmentDialog({
+  onAssignmentCreated,
+}: {
+  onAssignmentCreated: (assignment: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     classId: "",
     className: "",
     createdAt: new Date().toISOString().split("T")[0],
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onAssignmentCreated(formData)
+    e.preventDefault();
+    onAssignmentCreated(formData);
     setFormData({
       title: "",
       description: "",
       classId: "",
       className: "",
       createdAt: new Date().toISOString().split("T")[0],
-    })
-    setOpen(false)
-  }
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1495,8 +1885,12 @@ function CreateAssignmentDialog({ onAssignmentCreated }: { onAssignmentCreated: 
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Create New Assignment</DialogTitle>
-          <DialogDescription>Create a new assignment for your classroom</DialogDescription>
+          <DialogTitle className="text-blue-900">
+            Create New Assignment
+          </DialogTitle>
+          <DialogDescription>
+            Create a new assignment for your classroom
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -1507,7 +1901,9 @@ function CreateAssignmentDialog({ onAssignmentCreated }: { onAssignmentCreated: 
               id="title"
               placeholder="Enter assignment title"
               value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1520,8 +1916,14 @@ function CreateAssignmentDialog({ onAssignmentCreated }: { onAssignmentCreated: 
             <Select
               value={formData.classId}
               onValueChange={(value) => {
-                const classroom = teacherData.classrooms.find((c) => c.id === value)
-                setFormData({ ...formData, classId: value, className: classroom?.name || "" })
+                const classroom = teacherData.classrooms.find(
+                  (c) => c.id === value
+                );
+                setFormData({
+                  ...formData,
+                  classId: value,
+                  className: classroom?.name || "",
+                });
               }}
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
@@ -1545,36 +1947,50 @@ function CreateAssignmentDialog({ onAssignmentCreated }: { onAssignmentCreated: 
               id="description"
               placeholder="Assignment description"
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Create Assignment
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function CreateScoreDialog({ onScoreCreated }: { onScoreCreated: (score: any) => void }) {
-  const [open, setOpen] = useState(false)
+function CreateScoreDialog({
+  onScoreCreated,
+}: {
+  onScoreCreated: (score: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     studentId: "",
     studentName: "",
     subjectId: "subject-1",
     score: 0,
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onScoreCreated(formData)
-    setFormData({ studentId: "", studentName: "", subjectId: "subject-1", score: 0 })
-    setOpen(false)
-  }
+    e.preventDefault();
+    onScoreCreated(formData);
+    setFormData({
+      studentId: "",
+      studentName: "",
+      subjectId: "subject-1",
+      score: 0,
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1597,8 +2013,14 @@ function CreateScoreDialog({ onScoreCreated }: { onScoreCreated: (score: any) =>
             <Select
               value={formData.studentId}
               onValueChange={(value) => {
-                const student = teacherData.classrooms.flatMap((c) => c.students).find((s) => s.id === value)
-                setFormData({ ...formData, studentId: value, studentName: student?.fullName || "" })
+                const student = teacherData.classrooms
+                  .flatMap((c) => c.students)
+                  .find((s) => s.id === value);
+                setFormData({
+                  ...formData,
+                  studentId: value,
+                  studentName: student?.fullName || "",
+                });
               }}
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
@@ -1610,7 +2032,7 @@ function CreateScoreDialog({ onScoreCreated }: { onScoreCreated: (score: any) =>
                     <SelectItem key={student.id} value={student.id}>
                       {student.fullName} ({classroom.name})
                     </SelectItem>
-                  )),
+                  ))
                 )}
               </SelectContent>
             </Select>
@@ -1627,23 +2049,35 @@ function CreateScoreDialog({ onScoreCreated }: { onScoreCreated: (score: any) =>
               max="100"
               placeholder="Enter score"
               value={formData.score}
-              onChange={(e) => setFormData({ ...formData, score: Number.parseInt(e.target.value) || 0 })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  score: Number.parseInt(e.target.value) || 0,
+                })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Add Score
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) => void }) {
-  const [open, setOpen] = useState(false)
+function CreateEventDialog({
+  onEventCreated,
+}: {
+  onEventCreated: (event: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -1656,11 +2090,11 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
     type: "Class",
     isCompleted: false,
     createdBy: "Jane Teacher",
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onEventCreated(formData)
+    e.preventDefault();
+    onEventCreated(formData);
     setFormData({
       title: "",
       description: "",
@@ -1673,9 +2107,9 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
       type: "Class",
       isCompleted: false,
       createdBy: "Jane Teacher",
-    })
-    setOpen(false)
-  }
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1687,8 +2121,12 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Create Classroom Event</DialogTitle>
-          <DialogDescription>Schedule an event for your classroom</DialogDescription>
+          <DialogTitle className="text-blue-900">
+            Create Classroom Event
+          </DialogTitle>
+          <DialogDescription>
+            Schedule an event for your classroom
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -1699,7 +2137,9 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
               id="title"
               placeholder="Enter event title"
               value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1713,7 +2153,9 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
               id="description"
               placeholder="Enter event description"
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
             />
           </div>
@@ -1725,8 +2167,14 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
             <Select
               value={formData.classId}
               onValueChange={(value) => {
-                const selectedClassroom = teacherData.classrooms.find((c) => c.id === value)
-                setFormData({ ...formData, classId: value, className: selectedClassroom?.name || "" })
+                const selectedClassroom = teacherData.classrooms.find(
+                  (c) => c.id === value
+                );
+                setFormData({
+                  ...formData,
+                  classId: value,
+                  className: selectedClassroom?.name || "",
+                });
               }}
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
@@ -1751,7 +2199,9 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
                 id="date"
                 type="date"
                 value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, date: e.target.value })
+                }
                 className="border-blue-200 focus:border-blue-500"
                 required
               />
@@ -1765,7 +2215,9 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
                 id="time"
                 type="time"
                 value={formData.time}
-                onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, time: e.target.value })
+                }
                 className="border-blue-200 focus:border-blue-500"
                 required
               />
@@ -1780,7 +2232,9 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
               id="duration"
               placeholder="e.g., 2 hours"
               value={formData.duration}
-              onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, duration: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1794,7 +2248,9 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
               id="subject"
               placeholder="Enter subject"
               value={formData.subject}
-              onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, subject: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1804,7 +2260,12 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
             <Label htmlFor="type" className="text-blue-700">
               Type
             </Label>
-            <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
+            <Select
+              value={formData.type}
+              onValueChange={(value) =>
+                setFormData({ ...formData, type: value })
+              }
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -1817,19 +2278,24 @@ function CreateEventDialog({ onEventCreated }: { onEventCreated: (event: any) =>
             </Select>
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Create Event
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 function CreateClassAnnouncementDialog({
   onAnnouncementCreated,
-}: { onAnnouncementCreated: (announcement: any) => void }) {
-  const [open, setOpen] = useState(false)
+}: {
+  onAnnouncementCreated: (announcement: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     details: "",
@@ -1839,11 +2305,11 @@ function CreateClassAnnouncementDialog({
     targetAudience: "Students",
     createdAt: new Date().toISOString().split("T")[0],
     createdBy: "Jane Teacher",
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onAnnouncementCreated(formData)
+    e.preventDefault();
+    onAnnouncementCreated(formData);
     setFormData({
       title: "",
       details: "",
@@ -1853,9 +2319,9 @@ function CreateClassAnnouncementDialog({
       targetAudience: "Students",
       createdAt: new Date().toISOString().split("T")[0],
       createdBy: "Jane Teacher",
-    })
-    setOpen(false)
-  }
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1867,8 +2333,12 @@ function CreateClassAnnouncementDialog({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Create Classroom Announcement</DialogTitle>
-          <DialogDescription>Create an announcement for your classroom</DialogDescription>
+          <DialogTitle className="text-blue-900">
+            Create Classroom Announcement
+          </DialogTitle>
+          <DialogDescription>
+            Create an announcement for your classroom
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -1879,7 +2349,9 @@ function CreateClassAnnouncementDialog({
               id="title"
               placeholder="Enter announcement title"
               value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1892,8 +2364,14 @@ function CreateClassAnnouncementDialog({
             <Select
               value={formData.classId}
               onValueChange={(value) => {
-                const selectedClassroom = teacherData.classrooms.find((c) => c.id === value)
-                setFormData({ ...formData, classId: value, className: selectedClassroom?.name || "" })
+                const selectedClassroom = teacherData.classrooms.find(
+                  (c) => c.id === value
+                );
+                setFormData({
+                  ...formData,
+                  classId: value,
+                  className: selectedClassroom?.name || "",
+                });
               }}
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
@@ -1917,7 +2395,9 @@ function CreateClassAnnouncementDialog({
               id="details"
               placeholder="Enter announcement details"
               value={formData.details}
-              onChange={(e) => setFormData({ ...formData, details: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, details: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1927,7 +2407,12 @@ function CreateClassAnnouncementDialog({
             <Label htmlFor="priority" className="text-blue-700">
               Priority
             </Label>
-            <Select value={formData.priority} onValueChange={(value) => setFormData({ ...formData, priority: value })}>
+            <Select
+              value={formData.priority}
+              onValueChange={(value) =>
+                setFormData({ ...formData, priority: value })
+              }
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -1945,7 +2430,9 @@ function CreateClassAnnouncementDialog({
             </Label>
             <Select
               value={formData.targetAudience}
-              onValueChange={(value) => setFormData({ ...formData, targetAudience: value })}
+              onValueChange={(value) =>
+                setFormData({ ...formData, targetAudience: value })
+              }
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
@@ -1958,34 +2445,47 @@ function CreateClassAnnouncementDialog({
             </Select>
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Create Announcement
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function EditAnnouncementDialog({ announcement, onUpdate }: { announcement: any; onUpdate: (data: any) => void }) {
-  const [open, setOpen] = useState(false)
+function EditAnnouncementDialog({
+  announcement,
+  onUpdate,
+}: {
+  announcement: any;
+  onUpdate: (data: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: announcement.title,
     details: announcement.details,
     priority: announcement.priority,
     targetAudience: announcement.targetAudience,
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onUpdate(formData)
-    setOpen(false)
-  }
+    e.preventDefault();
+    onUpdate(formData);
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
           <Edit className="w-4 h-4" />
         </Button>
       </DialogTrigger>
@@ -2002,7 +2502,9 @@ function EditAnnouncementDialog({ announcement, onUpdate }: { announcement: any;
             <Input
               id="title"
               value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -2015,7 +2517,9 @@ function EditAnnouncementDialog({ announcement, onUpdate }: { announcement: any;
             <Textarea
               id="details"
               value={formData.details}
-              onChange={(e) => setFormData({ ...formData, details: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, details: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -2025,7 +2529,12 @@ function EditAnnouncementDialog({ announcement, onUpdate }: { announcement: any;
             <Label htmlFor="priority" className="text-blue-700">
               Priority
             </Label>
-            <Select value={formData.priority} onValueChange={(value) => setFormData({ ...formData, priority: value })}>
+            <Select
+              value={formData.priority}
+              onValueChange={(value) =>
+                setFormData({ ...formData, priority: value })
+              }
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -2037,28 +2546,37 @@ function EditAnnouncementDialog({ announcement, onUpdate }: { announcement: any;
             </Select>
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Update Announcement
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 function ViewSubmissionsDialog({ assignment }: { assignment: any }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
           View Submissions
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="text-blue-900">{assignment.title} - Submissions</DialogTitle>
+          <DialogTitle className="text-blue-900">
+            {assignment.title} - Submissions
+          </DialogTitle>
           <DialogDescription>{assignment.className}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -2075,7 +2593,9 @@ function ViewSubmissionsDialog({ assignment }: { assignment: any }) {
               <TableBody>
                 {assignment.submissions.map((submission: any) => (
                   <TableRow key={submission.id}>
-                    <TableCell className="font-medium">{submission.studentName}</TableCell>
+                    <TableCell className="font-medium">
+                      {submission.studentName}
+                    </TableCell>
                     <TableCell>{submission.createdAt}</TableCell>
                     <TableCell>{submission.content}</TableCell>
                     <TableCell>
@@ -2092,29 +2612,41 @@ function ViewSubmissionsDialog({ assignment }: { assignment: any }) {
               </TableBody>
             </Table>
           </div>
-          {assignment.submissions.length === 0 && <p className="text-center text-gray-500 py-4">No submissions yet</p>}
+          {assignment.submissions.length === 0 && (
+            <p className="text-center text-gray-500 py-4">No submissions yet</p>
+          )}
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function UploadMaterialDialog({ onMaterialUploaded }: { onMaterialUploaded: (material: any) => void }) {
-  const [open, setOpen] = useState(false)
+function UploadMaterialDialog({
+  onMaterialUploaded,
+}: {
+  onMaterialUploaded: (material: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     subject: "",
     type: "",
     fileUrl: "",
     uploadDate: new Date().toISOString().split("T")[0],
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onMaterialUploaded(formData)
-    setFormData({ title: "", subject: "", type: "", fileUrl: "", uploadDate: new Date().toISOString().split("T")[0] })
-    setOpen(false)
-  }
+    e.preventDefault();
+    onMaterialUploaded(formData);
+    setFormData({
+      title: "",
+      subject: "",
+      type: "",
+      fileUrl: "",
+      uploadDate: new Date().toISOString().split("T")[0],
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -2126,8 +2658,12 @@ function UploadMaterialDialog({ onMaterialUploaded }: { onMaterialUploaded: (mat
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Upload Study Material</DialogTitle>
-          <DialogDescription>Upload materials for your students</DialogDescription>
+          <DialogTitle className="text-blue-900">
+            Upload Study Material
+          </DialogTitle>
+          <DialogDescription>
+            Upload materials for your students
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -2138,7 +2674,9 @@ function UploadMaterialDialog({ onMaterialUploaded }: { onMaterialUploaded: (mat
               id="materialTitle"
               placeholder="Enter material title"
               value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -2151,7 +2689,9 @@ function UploadMaterialDialog({ onMaterialUploaded }: { onMaterialUploaded: (mat
             <Select
               id="materialSubject"
               value={formData.subject}
-              onValueChange={(value) => setFormData({ ...formData, subject: value })}
+              onValueChange={(value) =>
+                setFormData({ ...formData, subject: value })
+              }
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select subject" />
@@ -2172,7 +2712,9 @@ function UploadMaterialDialog({ onMaterialUploaded }: { onMaterialUploaded: (mat
             <Select
               id="materialType"
               value={formData.type}
-              onValueChange={(value) => setFormData({ ...formData, type: value })}
+              onValueChange={(value) =>
+                setFormData({ ...formData, type: value })
+              }
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select material type" />
@@ -2195,17 +2737,22 @@ function UploadMaterialDialog({ onMaterialUploaded }: { onMaterialUploaded: (mat
               type="url"
               placeholder="Enter file URL"
               value={formData.fileUrl}
-              onChange={(e) => setFormData({ ...formData, fileUrl: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, fileUrl: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Upload Material
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

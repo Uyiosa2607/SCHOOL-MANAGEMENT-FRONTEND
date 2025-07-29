@@ -1,13 +1,25 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import type React from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -15,41 +27,67 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Eye, EyeOff, GraduationCap, Mail } from "lucide-react"
+} from "@/components/ui/dialog";
+import { Eye, EyeOff, GraduationCap, Mail } from "lucide-react";
+import api from "@/utils/api";
 
 // Import dashboard components
-import AdminDashboard from "@/components/admin-dashboard"
-import TeacherDashboard from "@/components/teacher-dashboard"
-import StudentDashboard from "@/components/student-dashboard"
-import ParentDashboard from "@/components/parent-dashboard"
-import StaffDashboard from "@/components/staff-dashboard"
+import AdminDashboard from "@/components/admin-dashboard";
+import TeacherDashboard from "@/components/teacher-dashboard";
+import StudentDashboard from "@/components/student-dashboard";
+import ParentDashboard from "@/components/parent-dashboard";
+import StaffDashboard from "@/components/staff-dashboard";
 
 // Mock authentication - replace with actual API calls
 const mockAuth = {
   login: async (email: string, password: string, schoolType: string) => {
     // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     // Mock user data based on email
     const users = {
-      "admin@school.com": { role: "ADMIN", name: "John Admin", schoolId: "1", schoolType },
-      "teacher@school.com": { role: "TEACHER", name: "Jane Teacher", schoolId: "1", schoolType },
-      "student@school.com": { role: "STUDENT", name: "Bob Student", schoolId: "1", schoolType },
-      "parent@school.com": { role: "PARENT", name: "Alice Parent", schoolId: "1", schoolType },
-      "staff@school.com": { role: "STAFF", name: "Mike Staff", schoolId: "1", schoolType },
-    }
+      "admin@school.com": {
+        role: "ADMIN",
+        name: "John Admin",
+        schoolId: "1",
+        schoolType,
+      },
+      "teacher@school.com": {
+        role: "TEACHER",
+        name: "Jane Teacher",
+        schoolId: "1",
+        schoolType,
+      },
+      "student@school.com": {
+        role: "STUDENT",
+        name: "Bob Student",
+        schoolId: "1",
+        schoolType,
+      },
+      "parent@school.com": {
+        role: "PARENT",
+        name: "Alice Parent",
+        schoolId: "1",
+        schoolType,
+      },
+      "staff@school.com": {
+        role: "STAFF",
+        name: "Mike Staff",
+        schoolId: "1",
+        schoolType,
+      },
+    };
 
-    const user = users[email as keyof typeof users]
+    const user = users[email as keyof typeof users];
     if (user && password === "password") {
-      return user
+      return user;
     }
-    throw new Error("Invalid credentials")
+    throw new Error("Invalid credentials");
   },
 
   forgotPassword: async (email: string) => {
     // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     // Mock validation - in real app, check if email exists
     const validEmails = [
@@ -58,44 +96,50 @@ const mockAuth = {
       "student@school.com",
       "parent@school.com",
       "staff@school.com",
-    ]
+    ];
 
     if (validEmails.includes(email)) {
-      return { success: true, message: "Password reset link sent to your email" }
+      return {
+        success: true,
+        message: "Password reset link sent to your email",
+      };
     } else {
-      throw new Error("Email not found in our system")
+      throw new Error("Email not found in our system");
     }
   },
-}
+};
 
 function ForgotPasswordDialog() {
-  const [open, setOpen] = useState(false)
-  const [email, setEmail] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState("")
-  const [error, setError] = useState("")
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError("")
-    setMessage("")
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setMessage("");
 
     try {
-      const result = await mockAuth.forgotPassword(email)
-      setMessage(result.message)
-      setEmail("")
+      const result = await mockAuth.forgotPassword(email);
+      setMessage(result.message);
+      setEmail("");
     } catch (err: any) {
-      setError(err.message)
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="link" className="text-blue-600 hover:text-blue-800 p-0 h-auto">
+        <Button
+          variant="link"
+          className="text-blue-600 hover:text-blue-800 p-0 h-auto"
+        >
           Forgot Password?
         </Button>
       </DialogTrigger>
@@ -106,20 +150,23 @@ function ForgotPasswordDialog() {
             Reset Password
           </DialogTitle>
           <DialogDescription>
-            Enter your email address and we'll send you a link to reset your password.
+            Enter your email address and we'll send you a link to reset your
+            password.
           </DialogDescription>
         </DialogHeader>
 
         {message ? (
           <div className="space-y-4">
             <Alert className="border-green-200 bg-green-50">
-              <AlertDescription className="text-green-800">{message}</AlertDescription>
+              <AlertDescription className="text-green-800">
+                {message}
+              </AlertDescription>
             </Alert>
             <Button
               onClick={() => {
-                setOpen(false)
-                setMessage("")
-                setError("")
+                setOpen(false);
+                setMessage("");
+                setError("");
               }}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
             >
@@ -150,10 +197,19 @@ function ForgotPasswordDialog() {
             )}
 
             <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} className="flex-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(false)}
+                className="flex-1"
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={loading} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
+              <Button
+                type="submit"
+                disabled={loading}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+              >
                 {loading ? "Sending..." : "Send Reset Link"}
               </Button>
             </div>
@@ -161,48 +217,48 @@ function ForgotPasswordDialog() {
         )}
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [schoolType, setSchoolType] = useState("secondary")
-  const [showPassword, setShowPassword] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [user, setUser] = useState<any>(null)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [schoolType, setSchoolType] = useState("secondary");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [user, setUser] = useState<any>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError("")
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
     try {
-      const userData = await mockAuth.login(email, password, schoolType)
-      setUser(userData)
+      const userData = await mockAuth.login(email, password, schoolType);
+      setUser(userData);
     } catch (err) {
-      setError("Invalid email or password")
+      setError("Invalid email or password");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   // If user is logged in, show the appropriate dashboard
   if (user) {
     switch (user.role) {
       case "ADMIN":
-        return <AdminDashboard user={user} onLogout={() => setUser(null)} />
+        return <AdminDashboard user={user} onLogout={() => setUser(null)} />;
       case "TEACHER":
-        return <TeacherDashboard user={user} onLogout={() => setUser(null)} />
+        return <TeacherDashboard user={user} />;
       case "STUDENT":
-        return <StudentDashboard user={user} onLogout={() => setUser(null)} />
+        return <StudentDashboard user={user} />;
       case "PARENT":
-        return <ParentDashboard user={user} onLogout={() => setUser(null)} />
+        return <ParentDashboard user={user} />;
       case "STAFF":
-        return <StaffDashboard user={user} onLogout={() => setUser(null)} />
+        return <StaffDashboard user={user} />;
       default:
-        return <div>Unknown role</div>
+        return <div>Unknown role</div>;
     }
   }
 
@@ -213,7 +269,9 @@ export default function LoginPage() {
           <div className="mx-auto mb-4 w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
             <GraduationCap className="w-6 h-6 text-white" />
           </div>
-          <CardTitle className="text-2xl font-bold">School Management</CardTitle>
+          <CardTitle className="text-2xl font-bold">
+            School Management
+          </CardTitle>
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>
@@ -263,7 +321,11 @@ export default function LoginPage() {
                   className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </Button>
               </div>
             </div>
@@ -278,7 +340,11 @@ export default function LoginPage() {
               </Alert>
             )}
 
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white" disabled={loading}>
+            <Button
+              type="submit"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              disabled={loading}
+            >
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
@@ -294,12 +360,16 @@ export default function LoginPage() {
             </div>
             <div className="mt-2 p-2 bg-blue-50 rounded text-xs">
               <p className="font-medium text-blue-800">School Type Info:</p>
-              <p className="text-blue-700">Primary: Parents can submit assignments for students</p>
-              <p className="text-blue-700">Secondary: Students submit their own assignments</p>
+              <p className="text-blue-700">
+                Primary: Parents can submit assignments for students
+              </p>
+              <p className="text-blue-700">
+                Secondary: Students submit their own assignments
+              </p>
             </div>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

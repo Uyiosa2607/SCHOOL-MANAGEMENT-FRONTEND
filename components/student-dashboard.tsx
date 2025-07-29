@@ -1,12 +1,18 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -14,10 +20,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import {
   BookOpen,
   FileText,
@@ -29,17 +42,16 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-} from "lucide-react"
-import DashboardLayout from "@/components/dashboard-layout"
-import { Textarea } from "@/components/ui/textarea"
+} from "lucide-react";
+import DashboardLayout from "@/components/dashboard-layout";
+import { Textarea } from "@/components/ui/textarea";
 
 interface StudentDashboardProps {
-  user: any
-  onLogout: () => void
+  user: any;
 }
 
-export default function StudentDashboard({ user, onLogout }: StudentDashboardProps) {
-  const [activeTab, setActiveTab] = useState("subjects")
+export default function StudentDashboard({ user }: StudentDashboardProps) {
+  const [activeTab, setActiveTab] = useState("subjects");
   const [assignments, setAssignments] = useState([
     {
       id: 1,
@@ -67,14 +79,32 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
         createdAt: "2024-01-17",
       },
     },
-  ])
+  ]);
 
   // Mock data
   const subjects = [
-    { id: 1, name: "Mathematics", teacher: "John Doe", grade: "A-", progress: 85 },
-    { id: 2, name: "Physics", teacher: "Jane Smith", grade: "B+", progress: 78 },
-    { id: 3, name: "English", teacher: "Bob Johnson", grade: "A", progress: 92 },
-  ]
+    {
+      id: 1,
+      name: "Mathematics",
+      teacher: "John Doe",
+      grade: "A-",
+      progress: 85,
+    },
+    {
+      id: 2,
+      name: "Physics",
+      teacher: "Jane Smith",
+      grade: "B+",
+      progress: 78,
+    },
+    {
+      id: 3,
+      name: "English",
+      teacher: "Bob Johnson",
+      grade: "A",
+      progress: 92,
+    },
+  ];
 
   const materials = [
     {
@@ -84,28 +114,76 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
       type: "PDF",
       uploadDate: "2024-01-15",
     },
-    { id: 2, title: "Physics Lab Manual", subject: "Physics", type: "Document", uploadDate: "2024-01-14" },
-    { id: 3, title: "Romeo and Juliet Study Guide", subject: "English", type: "PDF", uploadDate: "2024-01-16" },
-  ]
+    {
+      id: 2,
+      title: "Physics Lab Manual",
+      subject: "Physics",
+      type: "Document",
+      uploadDate: "2024-01-14",
+    },
+    {
+      id: 3,
+      title: "Romeo and Juliet Study Guide",
+      subject: "English",
+      type: "PDF",
+      uploadDate: "2024-01-16",
+    },
+  ];
 
   const attendance = [
     { date: "2024-01-15", subject: "Mathematics", status: "PRESENT" },
     { date: "2024-01-15", subject: "Physics", status: "PRESENT" },
     { date: "2024-01-14", subject: "English", status: "LATE" },
     { date: "2024-01-14", subject: "Mathematics", status: "ABSENT" },
-  ]
+  ];
 
   const transactions = [
-    { id: 1, description: "Tuition Fee - January", amount: "$500", date: "2024-01-01", status: "Paid" },
-    { id: 2, description: "Library Books", amount: "$50", date: "2024-01-10", status: "Pending" },
-    { id: 3, description: "Lab Equipment Fee", amount: "$75", date: "2024-01-05", status: "Paid" },
-  ]
+    {
+      id: 1,
+      description: "Tuition Fee - January",
+      amount: "$500",
+      date: "2024-01-01",
+      status: "Paid",
+    },
+    {
+      id: 2,
+      description: "Library Books",
+      amount: "$50",
+      date: "2024-01-10",
+      status: "Pending",
+    },
+    {
+      id: 3,
+      description: "Lab Equipment Fee",
+      amount: "$75",
+      date: "2024-01-05",
+      status: "Paid",
+    },
+  ];
 
   const schedule = [
-    { day: "Monday", time: "9:00 - 10:00", subject: "Mathematics", teacher: "John Doe", room: "Room 101" },
-    { day: "Monday", time: "10:30 - 11:30", subject: "Physics", teacher: "Jane Smith", room: "Lab 1" },
-    { day: "Tuesday", time: "9:00 - 10:00", subject: "English", teacher: "Bob Johnson", room: "Room 203" },
-  ]
+    {
+      day: "Monday",
+      time: "9:00 - 10:00",
+      subject: "Mathematics",
+      teacher: "John Doe",
+      room: "Room 101",
+    },
+    {
+      day: "Monday",
+      time: "10:30 - 11:30",
+      subject: "Physics",
+      teacher: "Jane Smith",
+      room: "Lab 1",
+    },
+    {
+      day: "Tuesday",
+      time: "9:00 - 10:00",
+      subject: "English",
+      teacher: "Bob Johnson",
+      room: "Room 203",
+    },
+  ];
 
   const sidebarItems = [
     { id: "subjects", label: "My Subjects", icon: BookOpen },
@@ -114,31 +192,36 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
     { id: "attendance", label: "Attendance", icon: Calendar },
     { id: "schedule", label: "Schedule", icon: Calendar },
     { id: "transactions", label: "Transactions", icon: DollarSign },
-  ]
+  ];
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "PRESENT":
-        return <CheckCircle className="w-4 h-4 text-green-500" />
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
       case "ABSENT":
-        return <XCircle className="w-4 h-4 text-red-500" />
+        return <XCircle className="w-4 h-4 text-red-500" />;
       case "LATE":
-        return <Clock className="w-4 h-4 text-yellow-500" />
+        return <Clock className="w-4 h-4 text-yellow-500" />;
       default:
-        return null
+        return null;
     }
-  }
+  };
 
   const getStatusBadge = (status: string) => {
-    const variants: { [key: string]: "default" | "secondary" | "destructive" | "outline" } = {
+    const variants: {
+      [key: string]: "default" | "secondary" | "destructive" | "outline";
+    } = {
       Pending: "secondary",
       Submitted: "outline",
       Graded: "default",
-    }
-    return <Badge variant={variants[status] || "default"}>{status}</Badge>
-  }
+    };
+    return <Badge variant={variants[status] || "default"}>{status}</Badge>;
+  };
 
-  const handleAssignmentSubmit = (assignmentId: number, submissionData: any) => {
+  const handleAssignmentSubmit = (
+    assignmentId: number,
+    submissionData: any
+  ) => {
     setAssignments(
       assignments.map((assignment) =>
         assignment.id === assignmentId
@@ -151,15 +234,15 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                 createdAt: new Date().toISOString().split("T")[0],
               },
             }
-          : assignment,
-      ),
-    )
-  }
+          : assignment
+      )
+    );
+  };
 
   const downloadMaterial = (materialId: number) => {
     // Mock download functionality
-    alert("Material downloaded successfully!")
-  }
+    alert("Material downloaded successfully!");
+  };
 
   return (
     <DashboardLayout
@@ -186,11 +269,15 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                 <Card key={subject.id}>
                   <CardHeader>
                     <CardTitle>{subject.name}</CardTitle>
-                    <CardDescription>Teacher: {subject.teacher}</CardDescription>
+                    <CardDescription>
+                      Teacher: {subject.teacher}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium">Current Grade:</span>
+                      <span className="text-sm font-medium">
+                        Current Grade:
+                      </span>
                       <Badge variant="outline">{subject.grade}</Badge>
                     </div>
                     <div className="space-y-2">
@@ -231,16 +318,27 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                     <TableBody>
                       {assignments.map((assignment) => (
                         <TableRow key={assignment.id}>
-                          <TableCell className="font-medium">{assignment.title}</TableCell>
-                          <TableCell className="max-w-xs truncate">{assignment.description}</TableCell>
+                          <TableCell className="font-medium">
+                            {assignment.title}
+                          </TableCell>
+                          <TableCell className="max-w-xs truncate">
+                            {assignment.description}
+                          </TableCell>
                           <TableCell>{assignment.createdAt}</TableCell>
                           <TableCell>{assignment.dueDate}</TableCell>
-                          <TableCell>{getStatusBadge(assignment.status)}</TableCell>
+                          <TableCell>
+                            {getStatusBadge(assignment.status)}
+                          </TableCell>
                           <TableCell>
                             {assignment.status === "Pending" ? (
                               <SubmitAssignmentDialog
                                 assignment={assignment}
-                                onSubmit={(submissionData) => handleAssignmentSubmit(assignment.id, submissionData)}
+                                onSubmit={(submissionData) =>
+                                  handleAssignmentSubmit(
+                                    assignment.id,
+                                    submissionData
+                                  )
+                                }
                               />
                             ) : (
                               <ViewSubmissionDialog assignment={assignment} />
@@ -279,14 +377,20 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                     <TableBody>
                       {materials.map((material) => (
                         <TableRow key={material.id}>
-                          <TableCell className="font-medium">{material.title}</TableCell>
+                          <TableCell className="font-medium">
+                            {material.title}
+                          </TableCell>
                           <TableCell>{material.subject}</TableCell>
                           <TableCell>
                             <Badge variant="outline">{material.type}</Badge>
                           </TableCell>
                           <TableCell>{material.uploadDate}</TableCell>
                           <TableCell>
-                            <Button size="sm" variant="outline" onClick={() => downloadMaterial(material.id)}>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => downloadMaterial(material.id)}
+                            >
                               <Download className="w-4 h-4 mr-2" />
                               Download
                             </Button>
@@ -363,7 +467,9 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                     <TableBody>
                       {schedule.map((item, index) => (
                         <TableRow key={index}>
-                          <TableCell className="font-medium">{item.day}</TableCell>
+                          <TableCell className="font-medium">
+                            {item.day}
+                          </TableCell>
                           <TableCell>{item.time}</TableCell>
                           <TableCell>{item.subject}</TableCell>
                           <TableCell>{item.teacher}</TableCell>
@@ -400,11 +506,19 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                     <TableBody>
                       {transactions.map((transaction) => (
                         <TableRow key={transaction.id}>
-                          <TableCell className="font-medium">{transaction.description}</TableCell>
+                          <TableCell className="font-medium">
+                            {transaction.description}
+                          </TableCell>
                           <TableCell>{transaction.amount}</TableCell>
                           <TableCell>{transaction.date}</TableCell>
                           <TableCell>
-                            <Badge variant={transaction.status === "Paid" ? "default" : "secondary"}>
+                            <Badge
+                              variant={
+                                transaction.status === "Paid"
+                                  ? "default"
+                                  : "secondary"
+                              }
+                            >
                               {transaction.status}
                             </Badge>
                           </TableCell>
@@ -419,27 +533,33 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
         )}
       </div>
     </DashboardLayout>
-  )
+  );
 }
 
-function SubmitAssignmentDialog({ assignment, onSubmit }: { assignment: any; onSubmit: (data: any) => void }) {
-  const [open, setOpen] = useState(false)
+function SubmitAssignmentDialog({
+  assignment,
+  onSubmit,
+}: {
+  assignment: any;
+  onSubmit: (data: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     file: null as File | null,
     content: "",
     comments: "",
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     onSubmit({
       content: formData.content || "File submitted",
       comments: formData.comments,
-    })
-    setFormData({ file: null, content: "", comments: "" })
-    setOpen(false)
-    alert("Assignment submitted successfully!")
-  }
+    });
+    setFormData({ file: null, content: "", comments: "" });
+    setOpen(false);
+    alert("Assignment submitted successfully!");
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -463,7 +583,9 @@ function SubmitAssignmentDialog({ assignment, onSubmit }: { assignment: any; onS
               id="content"
               placeholder="Enter your assignment content or describe your submission..."
               value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, content: e.target.value })
+              }
               required
             />
           </div>
@@ -474,7 +596,9 @@ function SubmitAssignmentDialog({ assignment, onSubmit }: { assignment: any; onS
               id="file"
               type="file"
               accept=".pdf,.doc,.docx,.txt"
-              onChange={(e) => setFormData({ ...formData, file: e.target.files?.[0] || null })}
+              onChange={(e) =>
+                setFormData({ ...formData, file: e.target.files?.[0] || null })
+              }
             />
           </div>
 
@@ -484,7 +608,9 @@ function SubmitAssignmentDialog({ assignment, onSubmit }: { assignment: any; onS
               id="comments"
               placeholder="Any additional comments..."
               value={formData.comments}
-              onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, comments: e.target.value })
+              }
             />
           </div>
 
@@ -494,11 +620,11 @@ function SubmitAssignmentDialog({ assignment, onSubmit }: { assignment: any; onS
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 function ViewSubmissionDialog({ assignment }: { assignment: any }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -510,15 +636,19 @@ function ViewSubmissionDialog({ assignment }: { assignment: any }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{assignment.title} - Submission</DialogTitle>
-          <DialogDescription>Submitted on: {assignment.submission?.createdAt}</DialogDescription>
+          <DialogDescription>
+            Submitted on: {assignment.submission?.createdAt}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
             <Label>Content:</Label>
-            <p className="text-sm text-gray-600 mt-1">{assignment.submission?.content}</p>
+            <p className="text-sm text-gray-600 mt-1">
+              {assignment.submission?.content}
+            </p>
           </div>
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,14 +1,33 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
+import type React from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -16,7 +35,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   DollarSign,
   Users,
@@ -29,16 +48,15 @@ import {
   CreditCard,
   Receipt,
   AlertCircle,
-} from "lucide-react"
-import DashboardLayout from "@/components/dashboard-layout"
+} from "lucide-react";
+import DashboardLayout from "@/components/dashboard-layout";
 
 interface StaffDashboardProps {
-  user: any
-  onLogout: () => void
+  user: any;
 }
 
-export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) {
-  const [activeTab, setActiveTab] = useState("overview")
+export default function StaffDashboard({ user }: StaffDashboardProps) {
+  const [activeTab, setActiveTab] = useState("overview");
 
   const [transactions, setTransactions] = useState([
     {
@@ -85,7 +103,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
       paymentMethod: "",
       receiptNumber: "",
     },
-  ])
+  ]);
 
   const [students, setStudents] = useState([
     {
@@ -124,7 +142,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
       paidFees: 1100,
       pendingFees: 0,
     },
-  ])
+  ]);
 
   const [reports, setReports] = useState([
     {
@@ -151,7 +169,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
       generatedDate: "2024-01-25",
       status: "In Progress",
     },
-  ])
+  ]);
 
   const sidebarItems = [
     { id: "overview", label: "Overview", icon: DollarSign },
@@ -159,34 +177,44 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
     { id: "students", label: "Student Finances", icon: Users },
     { id: "reports", label: "Financial Reports", icon: FileText },
     { id: "payments", label: "Payment Processing", icon: Receipt },
-  ]
+  ];
 
   // Calculate statistics
-  const totalRevenue = transactions.filter((t) => t.status === "Paid").reduce((sum, t) => sum + t.amount, 0)
+  const totalRevenue = transactions
+    .filter((t) => t.status === "Paid")
+    .reduce((sum, t) => sum + t.amount, 0);
 
-  const pendingAmount = transactions.filter((t) => t.status === "Pending").reduce((sum, t) => sum + t.amount, 0)
+  const pendingAmount = transactions
+    .filter((t) => t.status === "Pending")
+    .reduce((sum, t) => sum + t.amount, 0);
 
-  const overdueAmount = transactions.filter((t) => t.status === "Overdue").reduce((sum, t) => sum + t.amount, 0)
+  const overdueAmount = transactions
+    .filter((t) => t.status === "Overdue")
+    .reduce((sum, t) => sum + t.amount, 0);
 
-  const totalTransactions = transactions.length
+  const totalTransactions = transactions.length;
 
   const handleUpdateTransaction = (id: number, updates: any) => {
     setTransactions(
-      transactions.map((transaction) => (transaction.id === id ? { ...transaction, ...updates } : transaction)),
-    )
-  }
+      transactions.map((transaction) =>
+        transaction.id === id ? { ...transaction, ...updates } : transaction
+      )
+    );
+  };
 
   const handleDeleteTransaction = (id: number) => {
-    setTransactions(transactions.filter((transaction) => transaction.id !== id))
-  }
+    setTransactions(
+      transactions.filter((transaction) => transaction.id !== id)
+    );
+  };
 
   const handleProcessPayment = (transactionId: number, paymentData: any) => {
     handleUpdateTransaction(transactionId, {
       status: "Paid",
       paymentMethod: paymentData.paymentMethod,
       receiptNumber: `RCP${String(Date.now()).slice(-3)}`,
-    })
-  }
+    });
+  };
 
   return (
     <DashboardLayout
@@ -217,8 +245,12 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-blue-600">Total Revenue</p>
-                      <p className="text-2xl font-bold text-blue-900">${totalRevenue}</p>
+                      <p className="text-sm font-medium text-blue-600">
+                        Total Revenue
+                      </p>
+                      <p className="text-2xl font-bold text-blue-900">
+                        ${totalRevenue}
+                      </p>
                     </div>
                     <TrendingUp className="w-8 h-8 text-green-600" />
                   </div>
@@ -229,8 +261,12 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-blue-600">Pending Payments</p>
-                      <p className="text-2xl font-bold text-blue-900">${pendingAmount}</p>
+                      <p className="text-sm font-medium text-blue-600">
+                        Pending Payments
+                      </p>
+                      <p className="text-2xl font-bold text-blue-900">
+                        ${pendingAmount}
+                      </p>
                     </div>
                     <CreditCard className="w-8 h-8 text-yellow-600" />
                   </div>
@@ -241,8 +277,12 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-blue-600">Overdue Amount</p>
-                      <p className="text-2xl font-bold text-blue-900">${overdueAmount}</p>
+                      <p className="text-sm font-medium text-blue-600">
+                        Overdue Amount
+                      </p>
+                      <p className="text-2xl font-bold text-blue-900">
+                        ${overdueAmount}
+                      </p>
                     </div>
                     <AlertCircle className="w-8 h-8 text-red-600" />
                   </div>
@@ -253,8 +293,12 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-blue-600">Total Transactions</p>
-                      <p className="text-2xl font-bold text-blue-900">{totalTransactions}</p>
+                      <p className="text-sm font-medium text-blue-600">
+                        Total Transactions
+                      </p>
+                      <p className="text-2xl font-bold text-blue-900">
+                        {totalTransactions}
+                      </p>
                     </div>
                     <Receipt className="w-8 h-8 text-blue-600" />
                   </div>
@@ -265,7 +309,9 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
             {/* Recent Transactions */}
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">Recent Transactions</CardTitle>
+                <CardTitle className="text-blue-900">
+                  Recent Transactions
+                </CardTitle>
                 <CardDescription>Latest payment activities</CardDescription>
               </CardHeader>
               <CardContent>
@@ -283,7 +329,9 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                     <TableBody>
                       {transactions.slice(0, 5).map((transaction) => (
                         <TableRow key={transaction.id}>
-                          <TableCell className="font-medium">{transaction.student}</TableCell>
+                          <TableCell className="font-medium">
+                            {transaction.student}
+                          </TableCell>
                           <TableCell>${transaction.amount}</TableCell>
                           <TableCell>{transaction.type}</TableCell>
                           <TableCell>{transaction.date}</TableCell>
@@ -293,15 +341,15 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                                 transaction.status === "Paid"
                                   ? "default"
                                   : transaction.status === "Pending"
-                                    ? "secondary"
-                                    : "destructive"
+                                  ? "secondary"
+                                  : "destructive"
                               }
                               className={
                                 transaction.status === "Paid"
                                   ? "bg-blue-100 text-blue-800"
                                   : transaction.status === "Pending"
-                                    ? "bg-yellow-100 text-yellow-800"
-                                    : ""
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : ""
                               }
                             >
                               {transaction.status}
@@ -324,14 +372,23 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <CreateTransactionDialog
                     onTransactionCreated={(newTransaction) =>
-                      setTransactions([...transactions, { ...newTransaction, id: Date.now() }])
+                      setTransactions([
+                        ...transactions,
+                        { ...newTransaction, id: Date.now() },
+                      ])
                     }
                   />
-                  <Button variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+                  <Button
+                    variant="outline"
+                    className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+                  >
                     <FileText className="w-4 h-4 mr-2" />
                     Generate Report
                   </Button>
-                  <Button variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+                  <Button
+                    variant="outline"
+                    className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+                  >
                     <Receipt className="w-4 h-4 mr-2" />
                     Process Payments
                   </Button>
@@ -344,18 +401,27 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
         {activeTab === "transactions" && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h2 className="text-2xl font-bold text-blue-900">Transaction Management</h2>
+              <h2 className="text-2xl font-bold text-blue-900">
+                Transaction Management
+              </h2>
               <CreateTransactionDialog
                 onTransactionCreated={(newTransaction) =>
-                  setTransactions([...transactions, { ...newTransaction, id: Date.now() }])
+                  setTransactions([
+                    ...transactions,
+                    { ...newTransaction, id: Date.now() },
+                  ])
                 }
               />
             </div>
 
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">All Transactions</CardTitle>
-                <CardDescription>Manage all financial transactions</CardDescription>
+                <CardTitle className="text-blue-900">
+                  All Transactions
+                </CardTitle>
+                <CardDescription>
+                  Manage all financial transactions
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -376,7 +442,9 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                     <TableBody>
                       {transactions.map((transaction) => (
                         <TableRow key={transaction.id}>
-                          <TableCell className="font-medium">{transaction.student}</TableCell>
+                          <TableCell className="font-medium">
+                            {transaction.student}
+                          </TableCell>
                           <TableCell>{transaction.studentId}</TableCell>
                           <TableCell>${transaction.amount}</TableCell>
                           <TableCell>{transaction.type}</TableCell>
@@ -387,38 +455,51 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                                 transaction.status === "Paid"
                                   ? "default"
                                   : transaction.status === "Pending"
-                                    ? "secondary"
-                                    : "destructive"
+                                  ? "secondary"
+                                  : "destructive"
                               }
                               className={
                                 transaction.status === "Paid"
                                   ? "bg-blue-100 text-blue-800"
                                   : transaction.status === "Pending"
-                                    ? "bg-yellow-100 text-yellow-800"
-                                    : ""
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : ""
                               }
                             >
                               {transaction.status}
                             </Badge>
                           </TableCell>
-                          <TableCell>{transaction.paymentMethod || "N/A"}</TableCell>
-                          <TableCell>{transaction.receiptNumber || "N/A"}</TableCell>
+                          <TableCell>
+                            {transaction.paymentMethod || "N/A"}
+                          </TableCell>
+                          <TableCell>
+                            {transaction.receiptNumber || "N/A"}
+                          </TableCell>
                           <TableCell>
                             <div className="flex space-x-2">
                               {transaction.status === "Pending" && (
                                 <ProcessPaymentDialog
                                   transaction={transaction}
-                                  onProcess={(paymentData) => handleProcessPayment(transaction.id, paymentData)}
+                                  onProcess={(paymentData) =>
+                                    handleProcessPayment(
+                                      transaction.id,
+                                      paymentData
+                                    )
+                                  }
                                 />
                               )}
                               <EditTransactionDialog
                                 transaction={transaction}
-                                onUpdate={(data) => handleUpdateTransaction(transaction.id, data)}
+                                onUpdate={(data) =>
+                                  handleUpdateTransaction(transaction.id, data)
+                                }
                               />
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => handleDeleteTransaction(transaction.id)}
+                                onClick={() =>
+                                  handleDeleteTransaction(transaction.id)
+                                }
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
@@ -436,12 +517,18 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
 
         {activeTab === "students" && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-blue-900">Student Financial Records</h2>
+            <h2 className="text-2xl font-bold text-blue-900">
+              Student Financial Records
+            </h2>
 
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">Student Fee Status</CardTitle>
-                <CardDescription>Overview of student payment status</CardDescription>
+                <CardTitle className="text-blue-900">
+                  Student Fee Status
+                </CardTitle>
+                <CardDescription>
+                  Overview of student payment status
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -461,15 +548,25 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                     <TableBody>
                       {students.map((student) => (
                         <TableRow key={student.id}>
-                          <TableCell className="font-medium">{student.fullName}</TableCell>
+                          <TableCell className="font-medium">
+                            {student.fullName}
+                          </TableCell>
                           <TableCell>{student.id}</TableCell>
                           <TableCell>{student.className}</TableCell>
                           <TableCell>${student.totalFees}</TableCell>
-                          <TableCell className="text-green-600">${student.paidFees}</TableCell>
-                          <TableCell className="text-red-600">${student.pendingFees}</TableCell>
+                          <TableCell className="text-green-600">
+                            ${student.paidFees}
+                          </TableCell>
+                          <TableCell className="text-red-600">
+                            ${student.pendingFees}
+                          </TableCell>
                           <TableCell>
                             <Badge
-                              variant={student.pendingFees === 0 ? "default" : "secondary"}
+                              variant={
+                                student.pendingFees === 0
+                                  ? "default"
+                                  : "secondary"
+                              }
                               className={
                                 student.pendingFees === 0
                                   ? "bg-green-100 text-green-800"
@@ -480,7 +577,10 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            <ViewStudentFinancesDialog student={student} transactions={transactions} />
+                            <ViewStudentFinancesDialog
+                              student={student}
+                              transactions={transactions}
+                            />
                           </TableCell>
                         </TableRow>
                       ))}
@@ -495,7 +595,9 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
         {activeTab === "reports" && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h2 className="text-2xl font-bold text-blue-900">Financial Reports</h2>
+              <h2 className="text-2xl font-bold text-blue-900">
+                Financial Reports
+              </h2>
               <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                 <Plus className="w-4 h-4 mr-2" />
                 Generate New Report
@@ -504,7 +606,9 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
 
             <Card className="border-blue-100">
               <CardHeader>
-                <CardTitle className="text-blue-900">Available Reports</CardTitle>
+                <CardTitle className="text-blue-900">
+                  Available Reports
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -522,14 +626,24 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                     <TableBody>
                       {reports.map((report) => (
                         <TableRow key={report.id}>
-                          <TableCell className="font-medium">{report.title}</TableCell>
+                          <TableCell className="font-medium">
+                            {report.title}
+                          </TableCell>
                           <TableCell>{report.type}</TableCell>
                           <TableCell>{report.period}</TableCell>
                           <TableCell>{report.generatedDate}</TableCell>
                           <TableCell>
                             <Badge
-                              variant={report.status === "Completed" ? "default" : "secondary"}
-                              className={report.status === "Completed" ? "bg-blue-100 text-blue-800" : ""}
+                              variant={
+                                report.status === "Completed"
+                                  ? "default"
+                                  : "secondary"
+                              }
+                              className={
+                                report.status === "Completed"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : ""
+                              }
                             >
                               {report.status}
                             </Badge>
@@ -556,13 +670,19 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
 
         {activeTab === "payments" && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-blue-900">Payment Processing</h2>
+            <h2 className="text-2xl font-bold text-blue-900">
+              Payment Processing
+            </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="border-blue-100">
                 <CardHeader>
-                  <CardTitle className="text-blue-900">Pending Payments</CardTitle>
-                  <CardDescription>Payments awaiting processing</CardDescription>
+                  <CardTitle className="text-blue-900">
+                    Pending Payments
+                  </CardTitle>
+                  <CardDescription>
+                    Payments awaiting processing
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
@@ -581,7 +701,9 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                           </div>
                           <ProcessPaymentDialog
                             transaction={transaction}
-                            onProcess={(paymentData) => handleProcessPayment(transaction.id, paymentData)}
+                            onProcess={(paymentData) =>
+                              handleProcessPayment(transaction.id, paymentData)
+                            }
                           />
                         </div>
                       ))}
@@ -591,7 +713,9 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
 
               <Card className="border-blue-100">
                 <CardHeader>
-                  <CardTitle className="text-blue-900">Overdue Payments</CardTitle>
+                  <CardTitle className="text-blue-900">
+                    Overdue Payments
+                  </CardTitle>
                   <CardDescription>Payments past due date</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -599,7 +723,10 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                     {transactions
                       .filter((t) => t.status === "Overdue")
                       .map((transaction) => (
-                        <div key={transaction.id} className="flex justify-between items-center p-3 bg-red-50 rounded">
+                        <div
+                          key={transaction.id}
+                          className="flex justify-between items-center p-3 bg-red-50 rounded"
+                        >
                           <div>
                             <p className="font-medium">{transaction.student}</p>
                             <p className="text-sm text-gray-600">
@@ -612,7 +739,12 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                             </Button>
                             <ProcessPaymentDialog
                               transaction={transaction}
-                              onProcess={(paymentData) => handleProcessPayment(transaction.id, paymentData)}
+                              onProcess={(paymentData) =>
+                                handleProcessPayment(
+                                  transaction.id,
+                                  paymentData
+                                )
+                              }
                             />
                           </div>
                         </div>
@@ -625,12 +757,16 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
         )}
       </div>
     </DashboardLayout>
-  )
+  );
 }
 
 // Dialog Components
-function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreated: (transaction: any) => void }) {
-  const [open, setOpen] = useState(false)
+function CreateTransactionDialog({
+  onTransactionCreated,
+}: {
+  onTransactionCreated: (transaction: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     student: "",
     studentId: "",
@@ -638,14 +774,14 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
     type: "",
     date: new Date().toISOString().split("T")[0],
     status: "Pending",
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     onTransactionCreated({
       ...formData,
       amount: Number.parseFloat(formData.amount),
-    })
+    });
     setFormData({
       student: "",
       studentId: "",
@@ -653,9 +789,9 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
       type: "",
       date: new Date().toISOString().split("T")[0],
       status: "Pending",
-    })
-    setOpen(false)
-  }
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -667,7 +803,9 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Create New Transaction</DialogTitle>
+          <DialogTitle className="text-blue-900">
+            Create New Transaction
+          </DialogTitle>
           <DialogDescription>Add a new financial transaction</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -679,7 +817,9 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
               id="student"
               placeholder="Enter student name"
               value={formData.student}
-              onChange={(e) => setFormData({ ...formData, student: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, student: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -693,7 +833,9 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
               id="studentId"
               placeholder="Enter student ID"
               value={formData.studentId}
-              onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, studentId: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -708,7 +850,9 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
               type="number"
               placeholder="Enter amount"
               value={formData.amount}
-              onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, amount: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -718,7 +862,12 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
             <Label htmlFor="type" className="text-blue-700">
               Transaction Type
             </Label>
-            <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
+            <Select
+              value={formData.type}
+              onValueChange={(value) =>
+                setFormData({ ...formData, type: value })
+              }
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
@@ -741,38 +890,49 @@ function CreateTransactionDialog({ onTransactionCreated }: { onTransactionCreate
               id="date"
               type="date"
               value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Create Transaction
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function EditTransactionDialog({ transaction, onUpdate }: { transaction: any; onUpdate: (data: any) => void }) {
-  const [open, setOpen] = useState(false)
+function EditTransactionDialog({
+  transaction,
+  onUpdate,
+}: {
+  transaction: any;
+  onUpdate: (data: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     student: transaction.student,
     amount: transaction.amount.toString(),
     type: transaction.type,
     status: transaction.status,
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     onUpdate({
       ...formData,
       amount: Number.parseFloat(formData.amount),
-    })
-    setOpen(false)
-  }
+    });
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -794,7 +954,9 @@ function EditTransactionDialog({ transaction, onUpdate }: { transaction: any; on
             <Input
               id="student"
               value={formData.student}
-              onChange={(e) => setFormData({ ...formData, student: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, student: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -808,7 +970,9 @@ function EditTransactionDialog({ transaction, onUpdate }: { transaction: any; on
               id="amount"
               type="number"
               value={formData.amount}
-              onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, amount: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -818,7 +982,12 @@ function EditTransactionDialog({ transaction, onUpdate }: { transaction: any; on
             <Label htmlFor="type" className="text-blue-700">
               Transaction Type
             </Label>
-            <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
+            <Select
+              value={formData.type}
+              onValueChange={(value) =>
+                setFormData({ ...formData, type: value })
+              }
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -837,7 +1006,12 @@ function EditTransactionDialog({ transaction, onUpdate }: { transaction: any; on
             <Label htmlFor="status" className="text-blue-700">
               Status
             </Label>
-            <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
+            <Select
+              value={formData.status}
+              onValueChange={(value) =>
+                setFormData({ ...formData, status: value })
+              }
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -849,34 +1023,46 @@ function EditTransactionDialog({ transaction, onUpdate }: { transaction: any; on
             </Select>
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
             Update Transaction
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function ProcessPaymentDialog({ transaction, onProcess }: { transaction: any; onProcess: (data: any) => void }) {
-  const [open, setOpen] = useState(false)
+function ProcessPaymentDialog({
+  transaction,
+  onProcess,
+}: {
+  transaction: any;
+  onProcess: (data: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     paymentMethod: "",
     notes: "",
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onProcess(formData)
-    setFormData({ paymentMethod: "", notes: "" })
-    setOpen(false)
-    alert("Payment processed successfully!")
-  }
+    e.preventDefault();
+    onProcess(formData);
+    setFormData({ paymentMethod: "", notes: "" });
+    setOpen(false);
+    alert("Payment processed successfully!");
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white">
+        <Button
+          size="sm"
+          className="bg-green-600 hover:bg-green-700 text-white"
+        >
           Process Payment
         </Button>
       </DialogTrigger>
@@ -904,7 +1090,9 @@ function ProcessPaymentDialog({ transaction, onProcess }: { transaction: any; on
             </Label>
             <Select
               value={formData.paymentMethod}
-              onValueChange={(value) => setFormData({ ...formData, paymentMethod: value })}
+              onValueChange={(value) =>
+                setFormData({ ...formData, paymentMethod: value })
+              }
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select payment method" />
@@ -927,54 +1115,83 @@ function ProcessPaymentDialog({ transaction, onProcess }: { transaction: any; on
               id="notes"
               placeholder="Additional notes"
               value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, notes: e.target.value })
+              }
               className="border-blue-200 focus:border-blue-500"
             />
           </div>
 
-          <Button type="submit" className="w-full bg-green-600 hover:bg-green-700 text-white">
+          <Button
+            type="submit"
+            className="w-full bg-green-600 hover:bg-green-700 text-white"
+          >
             Confirm Payment
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-function ViewStudentFinancesDialog({ student, transactions }: { student: any; transactions: any[] }) {
-  const [open, setOpen] = useState(false)
-  const studentTransactions = transactions.filter((t) => t.student === student.fullName)
+function ViewStudentFinancesDialog({
+  student,
+  transactions,
+}: {
+  student: any;
+  transactions: any[];
+}) {
+  const [open, setOpen] = useState(false);
+  const studentTransactions = transactions.filter(
+    (t) => t.student === student.fullName
+  );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent">
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
           View Details
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle className="text-blue-900">Financial Details - {student.fullName}</DialogTitle>
-          <DialogDescription>Complete financial overview for this student</DialogDescription>
+          <DialogTitle className="text-blue-900">
+            Financial Details - {student.fullName}
+          </DialogTitle>
+          <DialogDescription>
+            Complete financial overview for this student
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-6">
           <div className="grid grid-cols-3 gap-4">
             <div className="text-center p-4 bg-blue-50 rounded">
               <p className="text-sm font-medium text-blue-700">Total Fees</p>
-              <p className="text-2xl font-bold text-blue-900">${student.totalFees}</p>
+              <p className="text-2xl font-bold text-blue-900">
+                ${student.totalFees}
+              </p>
             </div>
             <div className="text-center p-4 bg-green-50 rounded">
               <p className="text-sm font-medium text-green-700">Paid Amount</p>
-              <p className="text-2xl font-bold text-green-900">${student.paidFees}</p>
+              <p className="text-2xl font-bold text-green-900">
+                ${student.paidFees}
+              </p>
             </div>
             <div className="text-center p-4 bg-red-50 rounded">
               <p className="text-sm font-medium text-red-700">Pending Amount</p>
-              <p className="text-2xl font-bold text-red-900">${student.pendingFees}</p>
+              <p className="text-2xl font-bold text-red-900">
+                ${student.pendingFees}
+              </p>
             </div>
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold text-blue-900 mb-4">Transaction History</h3>
+            <h3 className="text-lg font-semibold text-blue-900 mb-4">
+              Transaction History
+            </h3>
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
@@ -998,21 +1215,23 @@ function ViewStudentFinancesDialog({ student, transactions }: { student: any; tr
                             transaction.status === "Paid"
                               ? "default"
                               : transaction.status === "Pending"
-                                ? "secondary"
-                                : "destructive"
+                              ? "secondary"
+                              : "destructive"
                           }
                           className={
                             transaction.status === "Paid"
                               ? "bg-blue-100 text-blue-800"
                               : transaction.status === "Pending"
-                                ? "bg-yellow-100 text-yellow-800"
-                                : ""
+                              ? "bg-yellow-100 text-yellow-800"
+                              : ""
                           }
                         >
                           {transaction.status}
                         </Badge>
                       </TableCell>
-                      <TableCell>{transaction.paymentMethod || "N/A"}</TableCell>
+                      <TableCell>
+                        {transaction.paymentMethod || "N/A"}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -1022,5 +1241,5 @@ function ViewStudentFinancesDialog({ student, transactions }: { student: any; tr
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
