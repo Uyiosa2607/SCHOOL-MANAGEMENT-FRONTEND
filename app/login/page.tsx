@@ -34,6 +34,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+
 import useSchoolStore from "@/utils/stores/useSchoolStore";
 
 export default function Login() {
@@ -42,11 +43,14 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const { setUser, fetchSchools } = useSchoolStore();
+  const setUser = useSchoolStore((state) => state.setUser);
+  const fetchSchools = useSchoolStore((state) => state.fetchSchool);
   const user = useSchoolStore((state) => state.user);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setLoading(true);
+    setError("");
     const formData = new FormData(event.currentTarget);
 
     const email = formData.get("email");
@@ -60,13 +64,14 @@ export default function Login() {
     try {
       const userData = await api.post("/auth/login", loginCredentials);
       const userInfo = {
-        id: userData.data.id,
-        role: userData.data.role,
-        schoolId: userData.data.schoolId, // Optional in User interface
+        id: userData.data.userDetails.id,
+        role: userData.data.userDetails.role,
+        schoolId: userData.data.userDetails.schoolId,
+        classId: userData.data.classId,
       };
-
+      console.log(userData);
       setUser(userInfo);
-      fetchSchools(userData?.data.userDetails);
+      fetchSchools(userInfo);
     } catch (err) {
       setError("Invalid email or password");
     } finally {
@@ -278,8 +283,6 @@ function ForgotPasswordDialog() {
                 type="email"
                 placeholder="Enter your email address"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="border-blue-200 focus:border-blue-500"
                 required
               />
             </div>

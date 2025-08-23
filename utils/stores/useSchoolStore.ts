@@ -2,9 +2,49 @@ import { create } from "zustand";
 import api from "../api";
 
 // Define data interfaces
+interface Parent {
+  id: number;
+  name: string;
+  schoolId: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  status: string;
+  wards: string[];
+}
+
+interface Teacher {
+  id: number;
+  name: string;
+  schoolId: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  status: string;
+}
+
+interface Classroom {
+  id: string;
+  name: string;
+  schoolId: string;
+  capacity: number;
+  students: Student[];
+}
+
+interface Subject {
+  id: string;
+  name: string;
+  schoolId: string;
+}
+
 interface School {
   id: string;
   name: string;
+  parents: Parent[];
+  classes: Classroom[]; //change to classrooms from backend
+  subjects: Subject[];
+  teachers: Teacher[];
+  students: Student[];
 }
 
 interface Class {
@@ -15,16 +55,13 @@ interface Class {
 }
 
 interface Student {
-  id: string;
-  name: string;
+  id: number;
+  fullName: string;
   classId: string;
-}
-
-interface Child {
-  id: string;
-  name: string;
-  classId: string;
-  parentId: string;
+  schoolId: string;
+  email: string;
+  guardianName: string;
+  status: string;
 }
 
 interface User {
@@ -35,44 +72,55 @@ interface User {
 }
 
 interface SchoolState {
-  user: User | [];
-  schools: School[];
+  user: User | null;
+  school: School | null; // <-- Change from School[] to School | null
   classes: Class[];
   students: Student[];
-  children: Child[];
+  parents: Parent[];
+  teachers: Teacher[];
   loading: boolean;
   error: string | null;
-  fetchSchools: (user: User) => Promise<void>;
+  fetchSchool: (user: User) => Promise<void>;
   fetchClasses: (user: User, schoolId?: string) => Promise<void>;
   fetchStudents: (user: User, classId?: string) => Promise<void>;
-  fetchChildren: (user: User) => Promise<void>;
   setUser: (user: User) => void;
   reset: () => void;
 }
 
 const useSchoolStore = create<SchoolState>((set) => ({
-  schools: [],
+  school: null,
   classes: [],
   students: [],
-  children: [],
+  parents: [],
   loading: false,
   error: null,
-  user: [],
+  user: null,
+  teachers: [],
 
   setUser: (user: User) => {
     set({ user });
   },
 
-  fetchSchools: async (user: User) => {
+  fetchSchool: async (user: User) => {
     if (user.role !== "ADMIN") {
       set({ error: "Unauthorized access to schools", loading: false });
       return;
     }
     set({ loading: true, error: null });
     try {
-      const response = await api.get<School[]>("/schools");
-      set({ schools: response.data, loading: false });
+      const response = await api.get<School>(
+        `/schools/get-school?schoolId=${user?.schoolId}`
+      );
+      const school = response.data || null;
+      set({
+        school,
+        loading: false,
+        error: null,
+      });
+
       console.log(response);
+
+      console.log(school);
     } catch (err) {
       set({ error: "Failed to fetch schools", loading: false });
     }
@@ -83,7 +131,11 @@ const useSchoolStore = create<SchoolState>((set) => ({
     try {
       const response = await api.get(`/get-classroom?classId=${user?.classId}`);
       console.log(response);
-      set({ classes: response.data, loading: false });
+      set({
+        classes: response.data.classes,
+        loading: false,
+        teachers: response.data.teachers,
+      });
     } catch (err) {
       set({ error: "Failed to fetch classes", loading: false });
     }
@@ -111,29 +163,15 @@ const useSchoolStore = create<SchoolState>((set) => ({
     }
   },
 
-  fetchChildren: async (user: User) => {
-    if (user.role !== "PARENT") {
-      set({ error: "Unauthorized access to children", loading: false });
-      return;
-    }
-    set({ loading: true, error: null });
-    try {
-      const response = await api.get<Child[]>(`/children?parentId=${user.id}`);
-      set({ children: response.data, loading: false });
-    } catch (err) {
-      set({ error: "Failed to fetch children", loading: false });
-    }
-  },
-
   reset: () => {
     set({
-      schools: [],
+      school: null,
       classes: [],
       students: [],
-      children: [],
+
       loading: false,
       error: null,
-      user: [],
+      user: null,
     });
   },
 }));
