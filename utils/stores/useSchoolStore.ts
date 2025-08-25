@@ -54,12 +54,16 @@ interface Class {
   teacherId?: string;
 }
 
-interface Student {
+export interface Student {
   id: string;
   fullName: string;
   classId: string;
+  guardianPhone: string;
+  guardianEmail: string;
+  className: string;
   schoolId: string;
   email: string;
+  birthDate: string;
   guardianName: string;
   status: string;
 }

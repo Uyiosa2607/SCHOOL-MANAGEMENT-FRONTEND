@@ -58,6 +58,7 @@ export default function CreateStudentDialog({
     try {
       const res = await api.post("/users/register", formDetails);
       setLoading(true);
+      return alert("student created successfully");
     } catch (error) {
       console.log(error);
     } finally {
