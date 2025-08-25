@@ -135,6 +135,7 @@ export default function Login() {
                 placeholder="Enter your email"
                 className="border-blue-200 focus:border-blue-500"
                 required
+                autoComplete="email"
               />
             </div>
 
@@ -148,6 +149,7 @@ export default function Login() {
                   placeholder="Enter your password"
                   className="border-blue-200 focus:border-blue-500 pr-10"
                   required
+                  autoComplete="current-password"
                 />
                 <Button
                   type="button"

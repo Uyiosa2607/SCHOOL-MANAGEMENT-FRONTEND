@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -52,6 +52,8 @@ import {
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
 import useSchoolStore from "@/utils/stores/useSchoolStore";
+import api from "@/utils/api";
+import CreateStudentDialog from "./create-student-dialog";
 
 interface AdminDashboardProps {
   user: any;
@@ -418,15 +420,15 @@ export default function AdminDashboard({
     { id: "schedules", label: "Schedules", icon: Calendar },
   ];
 
-  const handleDeleteStudent = (id: number) => {
+  const handleDeleteStudent = (id: string) => {
     setStudents(students.filter((student) => student.id !== id));
   };
 
-  const handleDeleteTeacher = (id: number) => {
+  const handleDeleteTeacher = (id: string) => {
     setTeachers(teachers.filter((teacher) => teacher.id !== id));
   };
 
-  const handleDeleteParent = (id: number) => {
+  const handleDeleteParent = (id: string) => {
     setParents(parents.filter((parent) => parent.id !== id));
   };
 
@@ -434,17 +436,17 @@ export default function AdminDashboard({
     setClassrooms(classrooms.filter((cls) => cls.id !== id));
   };
 
-  const handleDeleteSubject = (id: number) => {
+  const handleDeleteSubject = (id: string) => {
     setSubjects(subjects.filter((subject) => subject.id !== id));
   };
 
-  const handleUpdateTransaction = (id: number, status: string) => {
+  const handleUpdateTransaction = (id: string, status: string) => {
     setTransactions(
       transactions.map((t) => (t.id === id ? { ...t, status } : t))
     );
   };
 
-  const handleUpdateStudent = (id: number, updatedData: any) => {
+  const handleUpdateStudent = (id: string, updatedData: any) => {
     setStudents(
       students.map((student) =>
         student.id === id ? { ...student, ...updatedData } : student
@@ -452,7 +454,7 @@ export default function AdminDashboard({
     );
   };
 
-  const handleUpdateTeacher = (id: number, updatedData: any) => {
+  const handleUpdateTeacher = (id: string, updatedData: any) => {
     setTeachers(
       teachers.map((teacher) =>
         teacher.id === id ? { ...teacher, ...updatedData } : teacher
@@ -468,7 +470,7 @@ export default function AdminDashboard({
     );
   };
 
-  const handleUpdateSubject = (id: number, updatedData: any) => {
+  const handleUpdateSubject = (id: string, updatedData: any) => {
     setSubjects(
       subjects.map((subject) =>
         subject.id === id ? { ...subject, ...updatedData } : subject
@@ -476,13 +478,13 @@ export default function AdminDashboard({
     );
   };
 
-  const handleDeleteAnnouncement = (id: number) => {
+  const handleDeleteAnnouncement = (id: string) => {
     setAnnouncements(
       announcements.filter((announcement) => announcement.id !== id)
     );
   };
 
-  const handleUpdateAnnouncement = (id: number, updatedData: any) => {
+  const handleUpdateAnnouncement = (id: string, updatedData: any) => {
     setAnnouncements(
       announcements.map((announcement) =>
         announcement.id === id
@@ -492,11 +494,11 @@ export default function AdminDashboard({
     );
   };
 
-  const handleDeleteSchedule = (id: number) => {
+  const handleDeleteSchedule = (id: string) => {
     setSchedules(schedules.filter((schedule) => schedule.id !== id));
   };
 
-  const handleUpdateSchedule = (id: number, updatedData: any) => {
+  const handleUpdateSchedule = (id: string, updatedData: any) => {
     setSchedules(
       schedules.map((schedule) =>
         schedule.id === id ? { ...schedule, ...updatedData } : schedule
@@ -943,13 +945,13 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {subjects.map((subject) => (
+                      {newSchool?.subjects.map((subject) => (
                         <TableRow key={subject.id}>
                           <TableCell className="font-medium">
                             {subject.name}
                           </TableCell>
-                          <TableCell>{subject.teacherName}</TableCell>
-                          <TableCell>{subject.createdAt}</TableCell>
+                          {/* <TableCell>{subject.teacherName}</TableCell> */}
+                          {/* <TableCell>{subject.createdAt}</TableCell> */}
                           <TableCell>
                             <div className="flex space-x-2">
                               <EditSubjectDialog
@@ -1887,192 +1889,6 @@ function ViewParentDialog({
 }
 
 // Keep all other existing dialog components with blue theme...
-function CreateStudentDialog({
-  onStudentCreated,
-}: {
-  onStudentCreated: (student: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    birthDate: "",
-    guardianName: "",
-    guardianEmail: "",
-    guardianPhone: "",
-    classId: "",
-    className: "",
-    status: "Active",
-    scores: [],
-    assignments: [],
-    attendance: [],
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onStudentCreated(formData);
-    setFormData({
-      fullName: "",
-      email: "",
-      birthDate: "",
-      guardianName: "",
-      guardianEmail: "",
-      guardianPhone: "",
-      classId: "",
-      className: "",
-      status: "Active",
-      scores: [],
-      assignments: [],
-      attendance: [],
-    });
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Plus className="w-4 h-4 mr-2" />
-          Add Student
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">
-            Create New Student
-          </DialogTitle>
-          <DialogDescription>Add a new student to the system</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="fullName" className="text-blue-700">
-              Full Name
-            </Label>
-            <Input
-              id="fullName"
-              placeholder="Enter full name"
-              value={formData.fullName}
-              onChange={(e) =>
-                setFormData({ ...formData, fullName: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-blue-700">
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter email"
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="birthDate" className="text-blue-700">
-              Birth Date
-            </Label>
-            <Input
-              id="birthDate"
-              type="date"
-              value={formData.birthDate}
-              onChange={(e) =>
-                setFormData({ ...formData, birthDate: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="guardianName" className="text-blue-700">
-              Guardian Name
-            </Label>
-            <Input
-              id="guardianName"
-              placeholder="Guardian name"
-              value={formData.guardianName}
-              onChange={(e) =>
-                setFormData({ ...formData, guardianName: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="guardianEmail" className="text-blue-700">
-              Guardian Email
-            </Label>
-            <Input
-              id="guardianEmail"
-              type="email"
-              placeholder="Guardian email"
-              value={formData.guardianEmail}
-              onChange={(e) =>
-                setFormData({ ...formData, guardianEmail: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="guardianPhone" className="text-blue-700">
-              Guardian Phone
-            </Label>
-            <Input
-              id="guardianPhone"
-              placeholder="Guardian phone"
-              value={formData.guardianPhone}
-              onChange={(e) =>
-                setFormData({ ...formData, guardianPhone: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="classroom" className="text-blue-700">
-              Classroom
-            </Label>
-            <Select
-              value={formData.classId}
-              onValueChange={(value) =>
-                setFormData({ ...formData, classId: value, className: value })
-              }
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue placeholder="Select classroom" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Grade 10A">Grade 10A</SelectItem>
-                <SelectItem value="Grade 9B">Grade 9B</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Create Student
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 function EditStudentDialog({
   student,

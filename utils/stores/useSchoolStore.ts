@@ -3,7 +3,7 @@ import api from "../api";
 
 // Define data interfaces
 interface Parent {
-  id: number;
+  id: string;
   name: string;
   schoolId: string;
   fullName: string;
@@ -14,7 +14,7 @@ interface Parent {
 }
 
 interface Teacher {
-  id: number;
+  id: string;
   name: string;
   schoolId: string;
   fullName: string;
@@ -27,7 +27,7 @@ interface Classroom {
   id: string;
   name: string;
   schoolId: string;
-  capacity: number;
+  capacity: string;
   students: Student[];
 }
 
@@ -55,7 +55,7 @@ interface Class {
 }
 
 interface Student {
-  id: number;
+  id: string;
   fullName: string;
   classId: string;
   schoolId: string;
