@@ -14,7 +14,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Badge } from "./ui/badge";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "./ui/table";
-import axios from "axios";
 import { Student } from "@/utils/stores/useSchoolStore";
 import api from "@/utils/api";
 

@@ -22,7 +22,7 @@ import {
 } from "@radix-ui/react-select";
 import { GraduationCap, EyeOff, Eye, Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -46,6 +46,20 @@ export default function Login() {
   const setUser = useSchoolStore((state) => state.setUser);
   const fetchSchools = useSchoolStore((state) => state.fetchSchool);
   const user = useSchoolStore((state) => state.user);
+
+  useEffect(() => {
+    async function getAuth() {
+      try {
+        const res = await api.get("/auth/auth-status");
+        console.log(res);
+        if (res.status === 200) setUser(res.data);
+        return fetchSchools(res.data);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getAuth();
+  }, []);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
