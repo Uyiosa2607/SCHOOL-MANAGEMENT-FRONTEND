@@ -40,6 +40,7 @@ export default function CreateParentDialog({
   const [loading, setLoading] = useState<boolean>(false);
 
   const students = useSchoolStore((state) => state.school?.students || []);
+  const user = useSchoolStore((state) => state.user);
 
   // Handler for multi-select using Select
   const handleWardSelect = (studentId: string) => {
@@ -65,7 +66,12 @@ export default function CreateParentDialog({
       name,
       email,
       phone,
+      password: "26password",
+      schoolId: user?.schoolId,
+      role: "PARENT",
     };
+
+    console.log("parent details:", parentDetails);
 
     try {
       setLoading(true);
