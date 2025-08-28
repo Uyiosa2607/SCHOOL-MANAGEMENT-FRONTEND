@@ -56,6 +56,7 @@ import api from "@/utils/api";
 import CreateStudentDialog from "./create-student-dialog";
 import ViewStudentDetailDialog from "./view-student-details-dialog";
 import CreateParentDialog, { EditParentDialog } from "./create-parent-dialog";
+import ViewParentDialog from "./view-parent-dialog";
 
 interface AdminDashboardProps {
   user: any;
@@ -422,91 +423,35 @@ export default function AdminDashboard({
     { id: "schedules", label: "Schedules", icon: Calendar },
   ];
 
-  const handleDeleteStudent = (id: string) => {
-    setStudents(students.filter((student) => student.id !== id));
-  };
+  const handleDeleteStudent = (id: string) => {};
 
-  const handleDeleteTeacher = (id: string) => {
-    setTeachers(teachers.filter((teacher) => teacher.id !== id));
-  };
+  const handleDeleteTeacher = (id: string) => {};
 
-  const handleDeleteParent = (id: string) => {
-    setParents(parents.filter((parent) => parent.id !== id));
-  };
+  const handleDeleteParent = (id: string) => {};
 
   const handleDeleteClassroom = (id: string) => {
     setClassrooms(classrooms.filter((cls) => cls.id !== id));
   };
 
-  const handleDeleteSubject = (id: string) => {
-    setSubjects(subjects.filter((subject) => subject.id !== id));
-  };
+  const handleDeleteSubject = (id: string) => {};
 
-  const handleUpdateTransaction = (id: string, status: string) => {
-    setTransactions(
-      transactions.map((t) => (t.id === id ? { ...t, status } : t))
-    );
-  };
+  const handleUpdateTransaction = (id: string, status: string) => {};
 
-  const handleUpdateStudent = (id: string, updatedData: any) => {
-    setStudents(
-      students.map((student) =>
-        student.id === id ? { ...student, ...updatedData } : student
-      )
-    );
-  };
+  const handleUpdateStudent = (id: string, updatedData: any) => {};
 
-  const handleUpdateTeacher = (id: string, updatedData: any) => {
-    setTeachers(
-      teachers.map((teacher) =>
-        teacher.id === id ? { ...teacher, ...updatedData } : teacher
-      )
-    );
-  };
+  const handleUpdateTeacher = (id: string, updatedData: any) => {};
 
-  const handleUpdateClassroom = (id: string, updatedData: any) => {
-    setClassrooms(
-      classrooms.map((classroom) =>
-        classroom.id === id ? { ...classroom, ...updatedData } : classroom
-      )
-    );
-  };
+  const handleUpdateClassroom = (id: string, updatedData: any) => {};
 
-  const handleUpdateSubject = (id: string, updatedData: any) => {
-    setSubjects(
-      subjects.map((subject) =>
-        subject.id === id ? { ...subject, ...updatedData } : subject
-      )
-    );
-  };
+  const handleUpdateSubject = (id: string, updatedData: any) => {};
 
-  const handleDeleteAnnouncement = (id: string) => {
-    setAnnouncements(
-      announcements.filter((announcement) => announcement.id !== id)
-    );
-  };
+  const handleDeleteAnnouncement = (id: string) => {};
 
-  const handleUpdateAnnouncement = (id: string, updatedData: any) => {
-    setAnnouncements(
-      announcements.map((announcement) =>
-        announcement.id === id
-          ? { ...announcement, ...updatedData }
-          : announcement
-      )
-    );
-  };
+  const handleUpdateAnnouncement = (id: string, updatedData: any) => {};
 
-  const handleDeleteSchedule = (id: string) => {
-    setSchedules(schedules.filter((schedule) => schedule.id !== id));
-  };
+  const handleDeleteSchedule = (id: string) => {};
 
-  const handleUpdateSchedule = (id: string, updatedData: any) => {
-    setSchedules(
-      schedules.map((schedule) =>
-        schedule.id === id ? { ...schedule, ...updatedData } : schedule
-      )
-    );
-  };
+  const handleUpdateSchedule = (id: string, updatedData: any) => {};
 
   return (
     <DashboardLayout
@@ -752,11 +697,10 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 Parent Management
               </h2>
-              <CreateParentDialog
-                onParentCreated={(newParent) =>
-                  setParents([...parents, { ...newParent, id: Date.now() }])
-                }
-              />
+              {/* DIALOG FOR ADDING PARENT GOES HERE  */}
+              {/* <CreateParentDialog
+             
+              /> */}
             </div>
 
             <Card className="border-blue-100">
@@ -772,8 +716,7 @@ export default function AdminDashboard({
                         <TableHead>Name</TableHead>
                         <TableHead>Email</TableHead>
                         <TableHead>Phone</TableHead>
-                        <TableHead>Wards</TableHead>
-                        <TableHead>Status</TableHead>
+
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -787,22 +730,11 @@ export default function AdminDashboard({
                             <TableCell>{parent.email}</TableCell>
                             <TableCell>{parent.phone}</TableCell>
                             {/* <TableCell>{parent.wards.join(", ")}</TableCell> */}
-                            <TableCell>
-                              <Badge
-                                variant={
-                                  parent.status === "Active"
-                                    ? "default"
-                                    : "secondary"
-                                }
-                                className="bg-blue-100 text-blue-800"
-                              >
-                                {parent.status}
-                              </Badge>
-                            </TableCell>
+
                             <TableCell>
                               <div className="flex space-x-2">
                                 <ViewParentDialog
-                                  parent={parent}
+                                  id={parent.id}
                                   students={students}
                                 />
                                 <EditParentDialog
@@ -1039,18 +971,7 @@ export default function AdminDashboard({
                           </TableCell>
                           <TableCell>
                             <div className="flex space-x-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  handleUpdateTransaction(
-                                    transaction.id,
-                                    transaction.status === "Paid"
-                                      ? "Pending"
-                                      : "Paid"
-                                  )
-                                }
-                              >
+                              <Button size="sm" variant="outline">
                                 <Edit className="w-4 h-4" />
                               </Button>
                             </div>
@@ -1136,20 +1057,9 @@ export default function AdminDashboard({
                               />
                               <EditAnnouncementDialog
                                 announcement={announcement}
-                                onUpdate={(data) =>
-                                  handleUpdateAnnouncement(
-                                    announcement.id,
-                                    data
-                                  )
-                                }
+                                onUpdate={(data) => {}}
                               />
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  handleDeleteAnnouncement(announcement.id)
-                                }
-                              >
+                              <Button size="sm" variant="outline">
                                 <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
@@ -1231,17 +1141,9 @@ export default function AdminDashboard({
                               <EditScheduleDialog
                                 schedule={schedule}
                                 classrooms={classrooms}
-                                onUpdate={(data) =>
-                                  handleUpdateSchedule(schedule.id, data)
-                                }
+                                onUpdate={() => {}}
                               />
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  handleDeleteSchedule(schedule.id)
-                                }
-                              >
+                              <Button size="sm" variant="outline">
                                 <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
@@ -1469,181 +1371,6 @@ function ViewClassroomDetailDialog({
 }
 
 // Enhanced Parent Dialog with Ward Details
-function ViewParentDialog({
-  parent,
-  students,
-}: {
-  parent: any;
-  students: any[];
-}) {
-  const [open, setOpen] = useState(false);
-  // const wardStudents = students.filter((student) =>
-  //   parent.wardIds.includes(student.id)
-  // );
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
-        >
-          <Eye className="w-4 h-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-blue-900 flex items-center gap-2">
-            <Users className="w-5 h-5" />
-            Parent Details - {parent.fullName}
-          </DialogTitle>
-          <DialogDescription>
-            Parent information and ward details
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-6">
-          {/* Parent Information */}
-          <Card className="border-blue-100">
-            <CardHeader>
-              <CardTitle className="text-lg text-blue-900">
-                Parent Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="font-medium text-blue-700">Email:</Label>
-                  <p className="text-sm text-gray-600">{parent.email}</p>
-                </div>
-                <div>
-                  <Label className="font-medium text-blue-700">Phone:</Label>
-                  <p className="text-sm text-gray-600">{parent.phone}</p>
-                </div>
-                <div>
-                  <Label className="font-medium text-blue-700">Status:</Label>
-                  <Badge
-                    variant={
-                      parent.status === "Active" ? "default" : "secondary"
-                    }
-                    className="bg-blue-100 text-blue-800"
-                  >
-                    {parent.status}
-                  </Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Ward Details */}
-          <Card className="border-blue-100">
-            <CardHeader>
-              <CardTitle className="text-lg text-blue-900">
-                Ward Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {/* <div className="space-y-4">
-                {wardStudents.map((student) => (
-                  <Card key={student.id} className="border-blue-50">
-                    <CardHeader>
-                      <CardTitle className="text-base text-blue-800">
-                        {student.fullName}
-                      </CardTitle>
-                      <CardDescription>{student.className}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                       
-                        <div>
-                          <Label className="font-medium text-blue-700">
-                            Recent Scores:
-                          </Label>
-                          <div className="mt-2 space-y-2">
-                            {student.scores.map((score: any, index: number) => (
-                              <div
-                                key={index}
-                                className="flex justify-between items-center p-2 bg-blue-50 rounded"
-                              >
-                                <span className="text-sm font-medium">
-                                  {score.subject}
-                                </span>
-                                <Badge
-                                  variant="outline"
-                                  className="bg-white text-blue-700"
-                                >
-                                  {score.score}/{score.maxScore} (
-                                  {Math.round(
-                                    (score.score / score.maxScore) * 100
-                                  )}
-                                  %)
-                                </Badge>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-              
-                        <div>
-                          <Label className="font-medium text-blue-700">
-                            Assignments:
-                          </Label>
-                          <div className="mt-2 space-y-2">
-                            {student.assignments.map((assignment: any) => (
-                              <div
-                                key={assignment.id}
-                                className="flex justify-between items-center p-2 bg-blue-50 rounded"
-                              >
-                                <div>
-                                  <span className="text-sm font-medium">
-                                    {assignment.title}
-                                  </span>
-                                  <p className="text-xs text-gray-600">
-                                    {assignment.subject}
-                                  </p>
-                                </div>
-                                <div className="text-right">
-                                  <Badge
-                                    variant={
-                                      assignment.status === "Submitted"
-                                        ? "default"
-                                        : "secondary"
-                                    }
-                                    className={
-                                      assignment.status === "Submitted"
-                                        ? "bg-blue-100 text-blue-800"
-                                        : ""
-                                    }
-                                  >
-                                    {assignment.status}
-                                  </Badge>
-                                  {assignment.score && (
-                                    <p className="text-xs text-blue-600 mt-1">
-                                      {assignment.score}/100
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="pt-2">
-                          <ViewStudentDetailDialog student={student} />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div> */}
-            </CardContent>
-          </Card>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 // Keep all other existing dialog components with blue theme...
 
