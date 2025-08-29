@@ -57,6 +57,11 @@ import CreateStudentDialog from "./create-student-dialog";
 import ViewStudentDetailDialog from "./view-student-details-dialog";
 import CreateParentDialog, { EditParentDialog } from "./create-parent-dialog";
 import ViewParentDialog from "./view-parent-dialog";
+import CreateTeacherDialog, {
+  EditTeacherDialog,
+  ViewTeacherDialog,
+} from "./create-teacher-dialog";
+import { CreateClassroomDialog, EditClassroomDialog } from "./classroom";
 
 interface AdminDashboardProps {
   user: any;
@@ -552,10 +557,7 @@ export default function AdminDashboard({
                     <TableHeader>
                       <TableRow>
                         <TableHead>Name</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Classroom</TableHead>
-                        <TableHead>Guardian</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>Class</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -566,21 +568,9 @@ export default function AdminDashboard({
                             <TableCell className="font-medium">
                               {student.fullName}
                             </TableCell>
-                            <TableCell>{student.email}</TableCell>
-                            {/* <TableCell>{student.className}</TableCell> */}
-                            <TableCell>{student.guardianName}</TableCell>
-                            <TableCell>
-                              <Badge
-                                variant={
-                                  student.status === "Active"
-                                    ? "default"
-                                    : "secondary"
-                                }
-                                className="bg-blue-100 text-blue-800"
-                              >
-                                {student.status}
-                              </Badge>
-                            </TableCell>
+
+                            <TableCell>{student?.className}</TableCell>
+
                             <TableCell>
                               <div className="flex space-x-2">
                                 <ViewStudentDetailDialog id={student.id} />
@@ -617,11 +607,7 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 Teacher Management
               </h2>
-              <CreateTeacherDialog
-                onTeacherCreated={(newTeacher) =>
-                  setTeachers([...teachers, { ...newTeacher, id: Date.now() }])
-                }
-              />
+              <CreateTeacherDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -635,10 +621,8 @@ export default function AdminDashboard({
                     <TableHeader>
                       <TableRow>
                         <TableHead>Name</TableHead>
-                        <TableHead>Email</TableHead>
                         <TableHead>Phone</TableHead>
                         <TableHead>Subjects</TableHead>
-                        <TableHead>Status</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -648,21 +632,9 @@ export default function AdminDashboard({
                           <TableCell className="font-medium">
                             {teacher.fullName}
                           </TableCell>
-                          <TableCell>{teacher.email}</TableCell>
                           <TableCell>{teacher.phone}</TableCell>
-                          {/* <TableCell>{teacher.subjects.join(", ")}</TableCell> */}
-                          <TableCell>
-                            <Badge
-                              variant={
-                                teacher.status === "Active"
-                                  ? "default"
-                                  : "secondary"
-                              }
-                              className="bg-blue-100 text-blue-800"
-                            >
-                              {teacher.status}
-                            </Badge>
-                          </TableCell>
+                          <TableCell>{}</TableCell>
+
                           <TableCell>
                             <div className="flex space-x-2">
                               <ViewTeacherDialog teacher={teacher} />
@@ -768,14 +740,7 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 Classroom Management
               </h2>
-              <CreateClassroomDialog
-                onClassroomCreated={(newClassroom) =>
-                  setClassrooms([
-                    ...classrooms,
-                    { ...newClassroom, id: `class-${Date.now()}` },
-                  ])
-                }
-              />
+              <CreateClassroomDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -1474,514 +1439,6 @@ function EditStudentDialog({
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
             Update Student
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// Continue with other dialog components...
-function CreateTeacherDialog({
-  onTeacherCreated,
-}: {
-  onTeacherCreated: (teacher: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    subjects: [],
-    classrooms: [],
-    status: "Active",
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onTeacherCreated(formData);
-    setFormData({
-      fullName: "",
-      email: "",
-      phone: "",
-      subjects: [],
-      classrooms: [],
-      status: "Active",
-    });
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Plus className="w-4 h-4 mr-2" />
-          Add Teacher
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">
-            Create New Teacher
-          </DialogTitle>
-          <DialogDescription>Add a new teacher to the system</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="fullName" className="text-blue-700">
-              Full Name
-            </Label>
-            <Input
-              id="fullName"
-              placeholder="Enter full name"
-              value={formData.fullName}
-              onChange={(e) =>
-                setFormData({ ...formData, fullName: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-blue-700">
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter email"
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="phone" className="text-blue-700">
-              Phone
-            </Label>
-            <Input
-              id="phone"
-              placeholder="Enter phone number"
-              value={formData.phone}
-              onChange={(e) =>
-                setFormData({ ...formData, phone: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Create Teacher
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function ViewTeacherDialog({ teacher }: { teacher: any }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
-        >
-          <Eye className="w-4 h-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">Teacher Details</DialogTitle>
-          <DialogDescription>{teacher.fullName}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label className="font-medium text-blue-700">Email:</Label>
-              <p className="text-sm text-gray-600">{teacher.email}</p>
-            </div>
-            <div>
-              <Label className="font-medium text-blue-700">Phone:</Label>
-              <p className="text-sm text-gray-600">{teacher.phone}</p>
-            </div>
-            <div>
-              <Label className="font-medium text-blue-700">Status:</Label>
-              <Badge
-                variant={teacher.status === "Active" ? "default" : "secondary"}
-                className="bg-blue-100 text-blue-800"
-              >
-                {teacher.status}
-              </Badge>
-            </div>
-          </div>
-          <div>
-            <Label className="font-medium text-blue-700">Subjects:</Label>
-            {/* <p className="text-sm text-gray-600">
-              {teacher.subjects.join(", ")}
-            </p> */}
-          </div>
-          <div>
-            <Label className="font-medium text-blue-700">Classrooms:</Label>
-            {/* <p className="text-sm text-gray-600">
-              {teacher.classrooms.join(", ")}
-            </p> */}
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function EditTeacherDialog({
-  teacher,
-  onUpdate,
-}: {
-  teacher: any;
-  onUpdate: (data: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: teacher.fullName,
-    email: teacher.email,
-    phone: teacher.phone,
-    status: teacher.status,
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
-        >
-          <Edit className="w-4 h-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">Edit Teacher</DialogTitle>
-          <DialogDescription>Update teacher information</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="fullName" className="text-blue-700">
-              Full Name
-            </Label>
-            <Input
-              id="fullName"
-              value={formData.fullName}
-              onChange={(e) =>
-                setFormData({ ...formData, fullName: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-blue-700">
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="phone" className="text-blue-700">
-              Phone
-            </Label>
-            <Input
-              id="phone"
-              value={formData.phone}
-              onChange={(e) =>
-                setFormData({ ...formData, phone: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="status" className="text-blue-700">
-              Status
-            </Label>
-            <Select
-              value={formData.status}
-              onValueChange={(value) =>
-                setFormData({ ...formData, status: value })
-              }
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Inactive">Inactive</SelectItem>
-                <SelectItem value="Suspended">Suspended</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Update Teacher
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function CreateClassroomDialog({
-  onClassroomCreated,
-}: {
-  onClassroomCreated: (classroom: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    teacherId: "",
-    teacherName: "",
-    capacity: 30,
-    students: 0,
-    studentIds: [],
-    schedule: [],
-    assignments: [],
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onClassroomCreated(formData);
-    setFormData({
-      name: "",
-      teacherId: "",
-      teacherName: "",
-      capacity: 30,
-      students: 0,
-      studentIds: [],
-      schedule: [],
-      assignments: [],
-    });
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Plus className="w-4 h-4 mr-2" />
-          Add Classroom
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">
-            Create New Classroom
-          </DialogTitle>
-          <DialogDescription>
-            Add a new classroom to the system
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name" className="text-blue-700">
-              Classroom Name
-            </Label>
-            <Input
-              id="name"
-              placeholder="Enter classroom name (e.g., Grade 10A)"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="teacher" className="text-blue-700">
-              Assign Teacher
-            </Label>
-            <Select
-              value={formData.teacherId}
-              onValueChange={(value) => {
-                const teacherName =
-                  value === "teacher-1" ? "Jane Teacher" : "John Educator";
-                setFormData({ ...formData, teacherId: value, teacherName });
-              }}
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue placeholder="Select teacher" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="teacher-1">Jane Teacher</SelectItem>
-                <SelectItem value="teacher-2">John Educator</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="capacity" className="text-blue-700">
-              Capacity
-            </Label>
-            <Input
-              id="capacity"
-              type="number"
-              placeholder="Enter classroom capacity"
-              value={formData.capacity}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  capacity: Number.parseInt(e.target.value) || 30,
-                })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Create Classroom
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function EditClassroomDialog({
-  classroom,
-  onUpdate,
-}: {
-  classroom: any;
-  onUpdate: (data: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: classroom.name,
-    teacherId: classroom.teacherId,
-    teacherName: classroom.teacherName,
-    capacity: classroom.capacity,
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
-        >
-          <Edit className="w-4 h-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">Edit Classroom</DialogTitle>
-          <DialogDescription>Update classroom information</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name" className="text-blue-700">
-              Classroom Name
-            </Label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="teacher" className="text-blue-700">
-              Assign Teacher
-            </Label>
-            <Select
-              value={formData.teacherId}
-              onValueChange={(value) => {
-                const teacherName =
-                  value === "teacher-1" ? "Jane Teacher" : "John Educator";
-                setFormData({ ...formData, teacherId: value, teacherName });
-              }}
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="teacher-1">Jane Teacher</SelectItem>
-                <SelectItem value="teacher-2">John Educator</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="capacity" className="text-blue-700">
-              Capacity
-            </Label>
-            <Input
-              id="capacity"
-              type="number"
-              value={formData.capacity}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  capacity: Number.parseInt(e.target.value) || 30,
-                })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Update Classroom
           </Button>
         </form>
       </DialogContent>
