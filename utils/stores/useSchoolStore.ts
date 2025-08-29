@@ -45,6 +45,7 @@ interface School {
   subjects: Subject[];
   teachers: Teacher[];
   students: Student[];
+  transactions: Transaction[];
 }
 
 interface Class {
@@ -52,6 +53,14 @@ interface Class {
   name: string;
   schoolId: string;
   teacherId?: string;
+}
+
+interface Transaction {
+  id: string;
+  amount: number;
+  studentId: string;
+  date: string;
+  type: string;
 }
 
 export interface Student {
@@ -77,7 +86,7 @@ interface User {
 
 interface SchoolState {
   user: User | null;
-  school: School | null; // <-- Change from School[] to School | null
+  school: School | null;
   classes: Class[];
   students: Student[];
   parents: Parent[];

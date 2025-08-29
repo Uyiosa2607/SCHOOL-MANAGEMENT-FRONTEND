@@ -30,11 +30,7 @@ interface ParentFormData {
   status: string;
 }
 
-export default function CreateParentDialog({
-  onParentCreated,
-}: {
-  onParentCreated: (parent: any) => void;
-}) {
+export function CreateParentDialog() {
   const [open, setOpen] = useState<boolean>(false);
   const [wards, setWards] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(false);

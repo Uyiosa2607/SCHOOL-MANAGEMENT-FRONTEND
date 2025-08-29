@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -48,20 +48,20 @@ import {
   LogOut,
   Bell,
   Eye,
-  GraduationCap,
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
 import useSchoolStore from "@/utils/stores/useSchoolStore";
-import api from "@/utils/api";
-import CreateStudentDialog from "./create-student-dialog";
 import ViewStudentDetailDialog from "./view-student-details-dialog";
-import CreateParentDialog, { EditParentDialog } from "./create-parent-dialog";
+import { EditParentDialog, CreateParentDialog } from "./parents";
 import ViewParentDialog from "./view-parent-dialog";
 import CreateTeacherDialog, {
   EditTeacherDialog,
   ViewTeacherDialog,
 } from "./create-teacher-dialog";
 import { CreateClassroomDialog, EditClassroomDialog } from "./classroom";
+import { CreateSubjectDialog, EditSubjectDialog } from "./subjects";
+import CreateStudentDialog from "./create-student-dialog";
+import { CreateTransactionDialog } from "./create-transaction-dialog";
 
 interface AdminDashboardProps {
   user: any;
@@ -670,9 +670,7 @@ export default function AdminDashboard({
                 Parent Management
               </h2>
               {/* DIALOG FOR ADDING PARENT GOES HERE  */}
-              {/* <CreateParentDialog
-             
-              /> */}
+              <CreateParentDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -821,11 +819,7 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 Subject Management
               </h2>
-              <CreateSubjectDialog
-                onSubjectCreated={(newSubject) =>
-                  setSubjects([...subjects, { ...newSubject, id: Date.now() }])
-                }
-              />
+              <CreateSubjectDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -853,12 +847,7 @@ export default function AdminDashboard({
                           {/* <TableCell>{subject.createdAt}</TableCell> */}
                           <TableCell>
                             <div className="flex space-x-2">
-                              <EditSubjectDialog
-                                subject={subject}
-                                onUpdate={(data) =>
-                                  handleUpdateSubject(subject.id, data)
-                                }
-                              />
+                              <EditSubjectDialog subject={subject} />
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -884,14 +873,7 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 Transaction Records
               </h2>
-              <CreateTransactionDialog
-                onTransactionCreated={(newTransaction) =>
-                  setTransactions([
-                    ...transactions,
-                    { ...newTransaction, id: Date.now() },
-                  ])
-                }
-              />
+              <CreateTransactionDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -1439,312 +1421,6 @@ function EditStudentDialog({
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
             Update Student
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function CreateSubjectDialog({
-  onSubjectCreated,
-}: {
-  onSubjectCreated: (subject: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    teacherId: "",
-    teacherName: "",
-    createdAt: new Date().toISOString().split("T")[0],
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubjectCreated(formData);
-    setFormData({
-      name: "",
-      teacherId: "",
-      teacherName: "",
-      createdAt: new Date().toISOString().split("T")[0],
-    });
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Plus className="w-4 h-4 mr-2" />
-          Add Subject
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">
-            Create New Subject
-          </DialogTitle>
-          <DialogDescription>Add a new subject to the system</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name" className="text-blue-700">
-              Subject Name
-            </Label>
-            <Input
-              id="name"
-              placeholder="Enter subject name (e.g., Mathematics)"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="teacher" className="text-blue-700">
-              Assign Teacher
-            </Label>
-            <Select
-              value={formData.teacherId}
-              onValueChange={(value) => {
-                const teacherName =
-                  value === "teacher-1" ? "Jane Teacher" : "John Educator";
-                setFormData({ ...formData, teacherId: value, teacherName });
-              }}
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue placeholder="Select teacher" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="teacher-1">Jane Teacher</SelectItem>
-                <SelectItem value="teacher-2">John Educator</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Create Subject
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function EditSubjectDialog({
-  subject,
-  onUpdate,
-}: {
-  subject: any;
-  onUpdate: (data: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: subject.name,
-    teacherId: subject.teacherId,
-    teacherName: subject.teacherName,
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
-        >
-          <Edit className="w-4 h-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">Edit Subject</DialogTitle>
-          <DialogDescription>Update subject information</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name" className="text-blue-700">
-              Subject Name
-            </Label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="teacher" className="text-blue-700">
-              Assign Teacher
-            </Label>
-            <Select
-              value={formData.teacherId}
-              onValueChange={(value) => {
-                const teacherName =
-                  value === "teacher-1" ? "Jane Teacher" : "John Educator";
-                setFormData({ ...formData, teacherId: value, teacherName });
-              }}
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="teacher-1">Jane Teacher</SelectItem>
-                <SelectItem value="teacher-2">John Educator</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Update Subject
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function CreateTransactionDialog({
-  onTransactionCreated,
-}: {
-  onTransactionCreated: (transaction: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    student: "",
-    amount: "",
-    type: "",
-    date: "",
-    status: "Pending",
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onTransactionCreated(formData);
-    setFormData({
-      student: "",
-      amount: "",
-      type: "",
-      date: "",
-      status: "Pending",
-    });
-    setOpen(false);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Plus className="w-4 h-4 mr-2" />
-          Add Transaction
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="text-blue-900">
-            Create New Transaction
-          </DialogTitle>
-          <DialogDescription>Add a new transaction record</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="student" className="text-blue-700">
-              Student
-            </Label>
-            <Select
-              value={formData.student}
-              onValueChange={(value) =>
-                setFormData({ ...formData, student: value })
-              }
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue placeholder="Select student" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Alice Johnson">Alice Johnson</SelectItem>
-                <SelectItem value="Bob Smith">Bob Smith</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="amount" className="text-blue-700">
-              Amount
-            </Label>
-            <Input
-              id="amount"
-              placeholder="Enter amount (e.g., $500)"
-              value={formData.amount}
-              onChange={(e) =>
-                setFormData({ ...formData, amount: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="type" className="text-blue-700">
-              Type
-            </Label>
-            <Select
-              value={formData.type}
-              onValueChange={(value) =>
-                setFormData({ ...formData, type: value })
-              }
-            >
-              <SelectTrigger className="border-blue-200 focus:border-blue-500">
-                <SelectValue placeholder="Select type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Tuition">Tuition</SelectItem>
-                <SelectItem value="Books">Books</SelectItem>
-                <SelectItem value="Lab Fee">Lab Fee</SelectItem>
-                <SelectItem value="Transport">Transport</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="date" className="text-blue-700">
-              Date
-            </Label>
-            <Input
-              id="date"
-              type="date"
-              value={formData.date}
-              onChange={(e) =>
-                setFormData({ ...formData, date: e.target.value })
-              }
-              className="border-blue-200 focus:border-blue-500"
-              required
-            />
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            Create Transaction
           </Button>
         </form>
       </DialogContent>
