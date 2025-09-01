@@ -46,6 +46,7 @@ interface School {
   teachers: Teacher[];
   students: Student[];
   transactions: Transaction[];
+  schedule: Schedule[];
 }
 
 interface Class {
@@ -61,6 +62,7 @@ interface Transaction {
   studentId: string;
   date: string;
   type: string;
+  status: string;
 }
 
 export interface Student {
@@ -84,13 +86,27 @@ interface User {
   classId?: string;
 }
 
+interface Schedule {
+  id: string;
+  type: string;
+  date: string;
+  status: string;
+  title: string;
+  subject: string;
+  className: string;
+  time: string;
+}
+
 interface SchoolState {
   user: User | null;
   school: School | null;
   classes: Class[];
   students: Student[];
   parents: Parent[];
+  subjects: Subject[];
+  schedules: Schedule[];
   teachers: Teacher[];
+  transactions: Transaction[];
   loading: boolean;
   error: string | null;
   fetchSchool: (user: User) => Promise<void>;
@@ -109,6 +125,9 @@ const useSchoolStore = create<SchoolState>((set) => ({
   error: null,
   user: null,
   teachers: [],
+  transactions: [],
+  subjects: [],
+  schedules: [],
 
   setUser: (user: User) => {
     set({ user });
@@ -181,7 +200,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
       school: null,
       classes: [],
       students: [],
-
+      transactions: [],
       loading: false,
       error: null,
       user: null,

@@ -73,349 +73,17 @@ export default function AdminDashboard({
   onLogout,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState("overview");
-  const newSchool = useSchoolStore((state) => state.school);
-  const fetchSchools = useSchoolStore((state) => state.fetchSchool);
+  const students = useSchoolStore((state) => state.school?.students);
+  const teachers = useSchoolStore((state) => state.school?.teachers);
+  const parents = useSchoolStore((state) => state.school?.parents);
+  const transactions = useSchoolStore((state) => state.school?.transactions);
+  const classrooms = useSchoolStore((state) => state.school?.classes);
+  const subjects = useSchoolStore((state) => state.school?.subjects);
+  const schedules = useSchoolStore((state) => state.school?.schedules);
+
+  console.log(students);
+
   // Enhanced student data with scores across subjects
-  const [students, setStudents] = useState([
-    {
-      id: 1,
-      fullName: "Alice Johnson",
-      email: "alice@example.com",
-      role: "STUDENT",
-      status: "Active",
-      birthDate: "2008-05-15",
-      guardianName: "Mary Johnson",
-      guardianEmail: "mary@example.com",
-      guardianPhone: "+1234567890",
-      classId: "class-1",
-      className: "Grade 10A",
-      scores: [
-        {
-          subject: "Mathematics",
-          score: 85,
-          maxScore: 100,
-          date: "2024-01-15",
-          teacher: "Jane Teacher",
-        },
-        {
-          subject: "Physics",
-          score: 78,
-          maxScore: 100,
-          date: "2024-01-14",
-          teacher: "Jane Teacher",
-        },
-        {
-          subject: "English",
-          score: 92,
-          maxScore: 100,
-          date: "2024-01-13",
-          teacher: "John Educator",
-        },
-      ],
-      assignments: [
-        {
-          id: 1,
-          title: "Algebra Quiz",
-          subject: "Mathematics",
-          status: "Submitted",
-          dueDate: "2024-01-20",
-          score: 85,
-        },
-        {
-          id: 2,
-          title: "Physics Lab Report",
-          subject: "Physics",
-          status: "Pending",
-          dueDate: "2024-01-25",
-          score: null,
-        },
-      ],
-      attendance: [
-        { date: "2024-01-15", subject: "Mathematics", status: "PRESENT" },
-        { date: "2024-01-15", subject: "Physics", status: "PRESENT" },
-        { date: "2024-01-14", subject: "English", status: "LATE" },
-      ],
-    },
-    {
-      id: 2,
-      fullName: "Bob Smith",
-      email: "bob@example.com",
-      role: "STUDENT",
-      status: "Active",
-      birthDate: "2008-03-22",
-      guardianName: "John Smith",
-      guardianEmail: "john@example.com",
-      guardianPhone: "+1234567891",
-      classId: "class-1",
-      className: "Grade 10A",
-      scores: [
-        {
-          subject: "Mathematics",
-          score: 78,
-          maxScore: 100,
-          date: "2024-01-15",
-          teacher: "Jane Teacher",
-        },
-        {
-          subject: "Physics",
-          score: 82,
-          maxScore: 100,
-          date: "2024-01-14",
-          teacher: "Jane Teacher",
-        },
-        {
-          subject: "English",
-          score: 88,
-          maxScore: 100,
-          date: "2024-01-13",
-          teacher: "John Educator",
-        },
-      ],
-      assignments: [
-        {
-          id: 1,
-          title: "Algebra Quiz",
-          subject: "Mathematics",
-          status: "Submitted",
-          dueDate: "2024-01-20",
-          score: 78,
-        },
-        {
-          id: 2,
-          title: "Physics Lab Report",
-          subject: "Physics",
-          status: "Submitted",
-          dueDate: "2024-01-25",
-          score: 82,
-        },
-      ],
-      attendance: [
-        { date: "2024-01-15", subject: "Mathematics", status: "PRESENT" },
-        { date: "2024-01-15", subject: "Physics", status: "ABSENT" },
-        { date: "2024-01-14", subject: "English", status: "PRESENT" },
-      ],
-    },
-  ]);
-
-  const [teachers, setTeachers] = useState([
-    {
-      id: 3,
-      fullName: "Jane Teacher",
-      email: "jane@example.com",
-      role: "TEACHER",
-      status: "Active",
-      phone: "+1234567892",
-      subjects: ["Mathematics", "Physics"],
-      classrooms: ["Grade 10A", "Grade 10B"],
-      assignedClassroomId: "class-1",
-    },
-    {
-      id: 4,
-      fullName: "John Educator",
-      email: "john.edu@example.com",
-      role: "TEACHER",
-      status: "Active",
-      phone: "+1234567893",
-      subjects: ["English", "History"],
-      classrooms: ["Grade 9A"],
-      assignedClassroomId: "class-2",
-    },
-  ]);
-
-  const [classrooms, setClassrooms] = useState([
-    {
-      id: "class-1",
-      name: "Grade 10A",
-      teacherId: "teacher-1",
-      teacherName: "Jane Teacher",
-      students: 30,
-      capacity: 35,
-      studentIds: [1, 2],
-      schedule: [
-        {
-          day: "Monday",
-          time: "9:00 - 10:00",
-          subject: "Mathematics",
-          room: "Room 101",
-        },
-        {
-          day: "Monday",
-          time: "10:30 - 11:30",
-          subject: "Physics",
-          room: "Lab 1",
-        },
-        {
-          day: "Tuesday",
-          time: "9:00 - 10:00",
-          subject: "English",
-          room: "Room 203",
-        },
-      ],
-      assignments: [
-        {
-          id: 1,
-          title: "Algebra Quiz",
-          subject: "Mathematics",
-          dueDate: "2024-01-20",
-          createdBy: "Jane Teacher",
-        },
-        {
-          id: 2,
-          title: "Physics Lab Report",
-          subject: "Physics",
-          dueDate: "2024-01-25",
-          createdBy: "Jane Teacher",
-        },
-      ],
-    },
-    {
-      id: "class-2",
-      name: "Grade 9B",
-      teacherId: "teacher-2",
-      teacherName: "John Educator",
-      students: 28,
-      capacity: 30,
-      studentIds: [],
-      schedule: [
-        {
-          day: "Monday",
-          time: "11:00 - 12:00",
-          subject: "English",
-          room: "Room 205",
-        },
-        {
-          day: "Tuesday",
-          time: "10:00 - 11:00",
-          subject: "History",
-          room: "Room 206",
-        },
-      ],
-      assignments: [],
-    },
-  ]);
-
-  const [subjects, setSubjects] = useState([
-    {
-      id: 1,
-      name: "Mathematics",
-      teacherId: "teacher-1",
-      teacherName: "Jane Teacher",
-      createdAt: "2024-01-15",
-    },
-    {
-      id: 2,
-      name: "Physics",
-      teacherId: "teacher-1",
-      teacherName: "Jane Teacher",
-      createdAt: "2024-01-15",
-    },
-    {
-      id: 3,
-      name: "English",
-      teacherId: "teacher-2",
-      teacherName: "John Educator",
-      createdAt: "2024-01-16",
-    },
-  ]);
-
-  const [transactions, setTransactions] = useState([
-    {
-      id: 1,
-      student: "Alice Johnson",
-      amount: "$500",
-      type: "Tuition",
-      date: "2024-01-15",
-      status: "Paid",
-    },
-    {
-      id: 2,
-      student: "Bob Smith",
-      amount: "$300",
-      type: "Books",
-      date: "2024-01-14",
-      status: "Pending",
-    },
-  ]);
-
-  const [announcements, setAnnouncements] = useState([
-    {
-      id: 1,
-      title: "School Holiday Notice",
-      details: "School will be closed on January 26th for Republic Day.",
-      createdAt: "2024-01-20",
-      priority: "High",
-      createdBy: "Admin",
-      targetAudience: "All",
-    },
-    {
-      id: 2,
-      title: "Parent-Teacher Meeting",
-      details:
-        "Parent-teacher meetings will be held on February 15th from 10 AM to 4 PM.",
-      createdAt: "2024-01-18",
-      priority: "Medium",
-      createdBy: "Admin",
-      targetAudience: "Parents",
-    },
-  ]);
-
-  const [schedules, setSchedules] = useState([
-    {
-      id: 1,
-      title: "Mathematics Exam",
-      description: "Final examination for Mathematics subject",
-      date: "2024-02-15",
-      time: "09:00",
-      duration: "2 hours",
-      classId: "class-1",
-      className: "Grade 10A",
-      subject: "Mathematics",
-      type: "Exam",
-      createdBy: "Admin",
-    },
-    {
-      id: 2,
-      title: "Science Fair",
-      description: "Annual science fair presentation",
-      date: "2024-02-20",
-      time: "10:00",
-      duration: "4 hours",
-      classId: "all",
-      className: "All Classes",
-      subject: "Science",
-      type: "Event",
-      createdBy: "Admin",
-    },
-  ]);
-
-  // Mock data
-  const stats = [
-    {
-      title: "Total Students",
-      value: students.length.toString(),
-      icon: Users,
-      color: "text-blue-600",
-    },
-    {
-      title: "Total Teachers",
-      value: teachers.length.toString(),
-      icon: Users,
-      color: "text-blue-600",
-    },
-    {
-      title: "Total Classrooms",
-      value: classrooms.length.toString(),
-      icon: BookOpen,
-      color: "text-blue-600",
-    },
-    {
-      title: "Revenue",
-      value: "$45,678",
-      icon: DollarSign,
-      color: "text-blue-600",
-    },
-  ];
-
   const sidebarItems = [
     { id: "overview", label: "Overview", icon: Calendar },
     { id: "students", label: "Students", icon: Users },
@@ -434,9 +102,7 @@ export default function AdminDashboard({
 
   const handleDeleteParent = (id: string) => {};
 
-  const handleDeleteClassroom = (id: string) => {
-    setClassrooms(classrooms.filter((cls) => cls.id !== id));
-  };
+  const handleDeleteClassroom = (id: string) => {};
 
   const handleDeleteSubject = (id: string) => {};
 
@@ -482,7 +148,7 @@ export default function AdminDashboard({
         {activeTab === "overview" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {stats.map((stat, index) => (
+              {/* {stats.map((stat, index) => (
                 <Card key={index} className="border-blue-100">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
@@ -498,7 +164,7 @@ export default function AdminDashboard({
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+              ))} */}
             </div>
 
             <Card className="border-blue-100">
@@ -539,11 +205,7 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 Student Management
               </h2>
-              <CreateStudentDialog
-                onStudentCreated={(newStudent) =>
-                  setStudents([...students, { ...newStudent, id: Date.now() }])
-                }
-              />
+              <CreateStudentDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -562,8 +224,8 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {newSchool &&
-                        newSchool?.students.map((student) => (
+                      {students &&
+                        students.map((student) => (
                           <TableRow key={student.id}>
                             <TableCell className="font-medium">
                               {student.fullName}
@@ -627,34 +289,37 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {newSchool?.teachers.map((teacher) => (
-                        <TableRow key={teacher.id}>
-                          <TableCell className="font-medium">
-                            {teacher.fullName}
-                          </TableCell>
-                          <TableCell>{teacher.phone}</TableCell>
-                          <TableCell>{}</TableCell>
+                      {teachers &&
+                        teachers.map((teacher) => (
+                          <TableRow key={teacher.id}>
+                            <TableCell className="font-medium">
+                              {teacher.fullName}
+                            </TableCell>
+                            <TableCell>{teacher.phone}</TableCell>
+                            <TableCell>{}</TableCell>
 
-                          <TableCell>
-                            <div className="flex space-x-2">
-                              <ViewTeacherDialog teacher={teacher} />
-                              <EditTeacherDialog
-                                teacher={teacher}
-                                onUpdate={(data) =>
-                                  handleUpdateTeacher(teacher.id, data)
-                                }
-                              />
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDeleteTeacher(teacher.id)}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                            <TableCell>
+                              <div className="flex space-x-2">
+                                <ViewTeacherDialog teacher={teacher} />
+                                <EditTeacherDialog
+                                  teacher={teacher}
+                                  onUpdate={(data) =>
+                                    handleUpdateTeacher(teacher.id, data)
+                                  }
+                                />
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() =>
+                                    handleDeleteTeacher(teacher.id)
+                                  }
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -691,8 +356,8 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {newSchool &&
-                        newSchool.parents?.map((parent) => (
+                      {parents &&
+                        parents?.map((parent) => (
                           <TableRow key={parent.id}>
                             <TableCell className="font-medium">
                               {parent.fullName}
@@ -758,8 +423,8 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {newSchool &&
-                        newSchool?.classes.map((classroom) => (
+                      {classrooms &&
+                        classrooms.map((classroom) => (
                           <TableRow key={classroom.id}>
                             <TableCell className="font-medium">
                               {classroom.name}
@@ -838,27 +503,30 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {newSchool?.subjects.map((subject) => (
-                        <TableRow key={subject.id}>
-                          <TableCell className="font-medium">
-                            {subject.name}
-                          </TableCell>
-                          {/* <TableCell>{subject.teacherName}</TableCell> */}
-                          {/* <TableCell>{subject.createdAt}</TableCell> */}
-                          <TableCell>
-                            <div className="flex space-x-2">
-                              <EditSubjectDialog subject={subject} />
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDeleteSubject(subject.id)}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {subjects &&
+                        subjects.map((subject) => (
+                          <TableRow key={subject.id}>
+                            <TableCell className="font-medium">
+                              {subject.name}
+                            </TableCell>
+                            {/* <TableCell>{subject.teacherName}</TableCell> */}
+                            {/* <TableCell>{subject.createdAt}</TableCell> */}
+                            <TableCell>
+                              <div className="flex space-x-2">
+                                <EditSubjectDialog subject={subject} />
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() =>
+                                    handleDeleteSubject(subject.id)
+                                  }
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -887,7 +555,6 @@ export default function AdminDashboard({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Student</TableHead>
                         <TableHead>Amount</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Date</TableHead>
@@ -896,11 +563,8 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {transactions.map((transaction) => (
+                      {transactions?.map((transaction) => (
                         <TableRow key={transaction.id}>
-                          <TableCell className="font-medium">
-                            {transaction.student}
-                          </TableCell>
                           <TableCell>{transaction.amount}</TableCell>
                           <TableCell>{transaction.type}</TableCell>
                           <TableCell>{transaction.date}</TableCell>
@@ -939,14 +603,7 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 School Announcements
               </h2>
-              <CreateAnnouncementDialog
-                onAnnouncementCreated={(newAnnouncement) =>
-                  setAnnouncements([
-                    ...announcements,
-                    { ...newAnnouncement, id: Date.now() },
-                  ])
-                }
-              />
+              <CreateAnnouncementDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -969,7 +626,7 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {announcements.map((announcement) => (
+                      {/* {announcements.map((announcement) => (
                         <TableRow key={announcement.id}>
                           <TableCell className="font-medium">
                             {announcement.title}
@@ -1012,7 +669,7 @@ export default function AdminDashboard({
                             </div>
                           </TableCell>
                         </TableRow>
-                      ))}
+                      ))} */}
                     </TableBody>
                   </Table>
                 </div>
@@ -1027,15 +684,7 @@ export default function AdminDashboard({
               <h2 className="text-2xl font-bold text-blue-900">
                 Schedule Management
               </h2>
-              <CreateScheduleDialog
-                classrooms={classrooms}
-                onScheduleCreated={(newSchedule) =>
-                  setSchedules([
-                    ...schedules,
-                    { ...newSchedule, id: Date.now() },
-                  ])
-                }
-              />
+              <CreateScheduleDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -1057,7 +706,7 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {schedules.map((schedule) => (
+                      {schedules?.map((schedule) => (
                         <TableRow key={schedule.id}>
                           <TableCell className="font-medium">
                             {schedule.title}
@@ -1429,11 +1078,7 @@ function EditStudentDialog({
 }
 
 // New Announcement Management Dialogs
-function CreateAnnouncementDialog({
-  onAnnouncementCreated,
-}: {
-  onAnnouncementCreated: (announcement: any) => void;
-}) {
+function CreateAnnouncementDialog() {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -1446,7 +1091,7 @@ function CreateAnnouncementDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onAnnouncementCreated(formData);
+
     setFormData({
       title: "",
       details: "",
@@ -1758,13 +1403,7 @@ function EditAnnouncementDialog({
 }
 
 // New Schedule Management Dialogs
-function CreateScheduleDialog({
-  classrooms,
-  onScheduleCreated,
-}: {
-  classrooms: any[];
-  onScheduleCreated: (schedule: any) => void;
-}) {
+function CreateScheduleDialog() {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -1779,9 +1418,11 @@ function CreateScheduleDialog({
     createdBy: "Admin",
   });
 
+  const classRooms = useSchoolStore((state) => state?.classes);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onScheduleCreated(formData);
+
     setFormData({
       title: "",
       description: "",
@@ -1901,7 +1542,7 @@ function CreateScheduleDialog({
             <Select
               value={formData.classId}
               onValueChange={(value) => {
-                const classroom = classrooms.find((c) => c.id === value);
+                const classroom = classRooms.find((c) => c.id === value);
                 setFormData({
                   ...formData,
                   classId: value,
@@ -1914,7 +1555,7 @@ function CreateScheduleDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Classes</SelectItem>
-                {classrooms.map((classroom) => (
+                {classRooms.map((classroom) => (
                   <SelectItem key={classroom.id} value={classroom.id}>
                     {classroom.name}
                   </SelectItem>

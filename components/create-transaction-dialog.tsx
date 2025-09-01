@@ -25,6 +25,7 @@ import api from "@/utils/api";
 export function CreateTransactionDialog() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [type, setType] = useState<string>("");
 
   async function handleCreateTransaction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,13 +34,12 @@ export function CreateTransactionDialog() {
 
     const amount = formData.get("amount");
     const date = formData.get("date");
-    const type = formData.get("type");
 
     const transactionDetails = {
       amount,
       date,
       type,
-      studentId: "",
+      studentId: "0b8c3f89-7563-446e-a59a-8088e6a98642",
     };
     try {
       setLoading(true);
@@ -104,6 +104,8 @@ export function CreateTransactionDialog() {
               Type
             </Label>
             <Select
+              value={type}
+              onValueChange={(value) => setType(value)}
               name="type
              "
             >

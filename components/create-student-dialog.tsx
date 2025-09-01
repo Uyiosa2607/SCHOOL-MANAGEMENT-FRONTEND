@@ -21,11 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { DialogHeader } from "./ui/dialog";
 
-export default function CreateStudentDialog({
-  onStudentCreated,
-}: {
-  onStudentCreated: (student: any) => void;
-}) {
+export default function CreateStudentDialog() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const school = useSchoolStore((state) => state.school);

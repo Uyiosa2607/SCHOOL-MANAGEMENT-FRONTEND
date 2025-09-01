@@ -12,13 +12,7 @@ import { Button } from "./ui/button";
 import { Eye, Users } from "lucide-react";
 import { Label } from "recharts";
 import { Badge } from "./ui/badge";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardDescription,
-} from "./ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
 import api from "@/utils/api";
 import ViewStudentDetailDialog from "./view-student-details-dialog";
 
