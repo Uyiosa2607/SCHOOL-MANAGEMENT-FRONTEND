@@ -20,7 +20,7 @@ import { Plus } from "lucide-react";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
-import api from "@/utils/api";
+import api from "@/lib/api";
 
 export function CreateTransactionDialog() {
   const [open, setOpen] = useState(false);

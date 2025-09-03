@@ -14,8 +14,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Badge } from "./ui/badge";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "./ui/table";
-import { Student } from "@/utils/stores/useSchoolStore";
-import api from "@/utils/api";
+import { Student } from "@/lib/stores/useSchoolStore";
+import api from "@/lib/api";
 
 export default function ViewStudentDetailDialog({ id }: { id: string }) {
   const [open, setOpen] = useState(false);

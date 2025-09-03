@@ -13,8 +13,8 @@ import { Eye, Users } from "lucide-react";
 import { Label } from "recharts";
 import { Badge } from "./ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
-import api from "@/utils/api";
-import ViewStudentDetailDialog from "./view-student-details-dialog";
+import api from "@/lib/api";
+import { Student } from "@/lib/stores/useSchoolStore";
 
 interface Ward {
   id: string;
@@ -38,7 +38,7 @@ export default function ViewParentDialog({
   students,
 }: {
   id: string;
-  students: any[];
+  students: Student[] | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [guardian, setGuardian] = useState<GuardianDetails | null>(null);

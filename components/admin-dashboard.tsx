@@ -50,7 +50,10 @@ import {
   Eye,
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
-import useSchoolStore from "@/utils/stores/useSchoolStore";
+import useSchoolStore, {
+  Classroom,
+  Student,
+} from "@/lib/stores/useSchoolStore";
 import ViewStudentDetailDialog from "./view-student-details-dialog";
 import { EditParentDialog, CreateParentDialog } from "./parents";
 import ViewParentDialog from "./view-parent-dialog";
@@ -58,7 +61,11 @@ import CreateTeacherDialog, {
   EditTeacherDialog,
   ViewTeacherDialog,
 } from "./create-teacher-dialog";
-import { CreateClassroomDialog, EditClassroomDialog } from "./classroom";
+import {
+  CreateClassroomDialog,
+  EditClassroomDialog,
+  ViewClassroomDetailDialog,
+} from "./classroom";
 import { CreateSubjectDialog, EditSubjectDialog } from "./subjects";
 import CreateStudentDialog from "./create-student-dialog";
 import { CreateTransactionDialog } from "./create-transaction-dialog";
@@ -231,7 +238,13 @@ export default function AdminDashboard({
                               {student.fullName}
                             </TableCell>
 
-                            <TableCell>{student?.className}</TableCell>
+                            <TableCell>
+                              {
+                                classrooms?.find(
+                                  (c) => c.id === student.classId
+                                )?.name
+                              }
+                            </TableCell>
 
                             <TableCell>
                               <div className="flex space-x-2">
@@ -296,7 +309,13 @@ export default function AdminDashboard({
                               {teacher.fullName}
                             </TableCell>
                             <TableCell>{teacher.phone}</TableCell>
-                            <TableCell>{}</TableCell>
+                            <TableCell>
+                              {
+                                subjects?.find(
+                                  (sub) => sub.teacherId === teacher.id
+                                )?.name
+                              }
+                            </TableCell>
 
                             <TableCell>
                               <div className="flex space-x-2">
@@ -431,19 +450,20 @@ export default function AdminDashboard({
                             </TableCell>
                             {/* <TableCell>{classroom.teacherName}</TableCell> */}
                             <TableCell>
-                              {/* {classroom.students}/{classroom.capacity} */}
+                              {classroom.students?.length}/{classroom.capacity}
                             </TableCell>
                             <TableCell>
-                              {/* <Badge
+                              <Badge
                                 variant={
-                                  classroom.students >= classroom.capacity
+                                  Number(classroom.students.length) >=
+                                  Number(classroom.capacity)
                                     ? "destructive"
                                     : "default"
                                 }
                                 className="bg-blue-100 text-blue-800"
                               >
                                 {classroom.capacity}
-                              </Badge> */}
+                              </Badge>
                             </TableCell>
                             <TableCell>
                               <div className="flex space-x-2">
@@ -451,12 +471,7 @@ export default function AdminDashboard({
                                   classroom={classroom}
                                   students={students}
                                 />
-                                <EditClassroomDialog
-                                  classroom={classroom}
-                                  onUpdate={(data) =>
-                                    handleUpdateClassroom(classroom.id, data)
-                                  }
-                                />
+                                <EditClassroomDialog classroom={classroom} />
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -498,7 +513,6 @@ export default function AdminDashboard({
                       <TableRow>
                         <TableHead>Subject Name</TableHead>
                         <TableHead>Teacher</TableHead>
-                        <TableHead>Created</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -509,7 +523,13 @@ export default function AdminDashboard({
                             <TableCell className="font-medium">
                               {subject.name}
                             </TableCell>
-                            {/* <TableCell>{subject.teacherName}</TableCell> */}
+                            <TableCell>
+                              {
+                                teachers?.find(
+                                  (t) => t.id === subject.teacherId
+                                )?.fullName
+                              }
+                            </TableCell>
                             {/* <TableCell>{subject.createdAt}</TableCell> */}
                             <TableCell>
                               <div className="flex space-x-2">
@@ -736,7 +756,6 @@ export default function AdminDashboard({
                               <ViewScheduleDialog schedule={schedule} />
                               <EditScheduleDialog
                                 schedule={schedule}
-                                classrooms={classrooms}
                                 onUpdate={() => {}}
                               />
                               <Button size="sm" variant="outline">
@@ -761,210 +780,6 @@ export default function AdminDashboard({
 // Enhanced Student Detail Dialog
 
 // Enhanced Classroom Detail Dialog
-function ViewClassroomDetailDialog({
-  classroom,
-  students,
-}: {
-  classroom: any;
-  students: any[];
-}) {
-  const [open, setOpen] = useState(false);
-  const newSchool = useSchoolStore((state) => state.school);
-  // const classroomStudents = students.filter((student) =>
-  //   newSchool?.classes?.students.includes(student.id)
-  // );
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
-        >
-          <Eye className="w-4 h-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-6xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-blue-900 flex items-center gap-2">
-            <BookOpen className="w-5 h-5" />
-            Classroom Details - {classroom.name}
-          </DialogTitle>
-          <DialogDescription>
-            Complete classroom information with students, schedule, and
-            assignments
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-6">
-          {/* Classroom Info */}
-          <Card className="border-blue-100">
-            <CardHeader>
-              <CardTitle className="text-lg text-blue-900">
-                Classroom Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <Label className="font-medium text-blue-700">Teacher:</Label>
-                  <p className="text-sm text-gray-600">
-                    {classroom.teacherName}
-                  </p>
-                </div>
-                <div>
-                  <Label className="font-medium text-blue-700">Students:</Label>
-                  <p className="text-sm text-gray-600">
-                    {classroom.students}/{classroom.capacity}
-                  </p>
-                </div>
-                <div>
-                  <Label className="font-medium text-blue-700">Capacity:</Label>
-                  <Badge
-                    variant={
-                      classroom.students >= classroom.capacity
-                        ? "destructive"
-                        : "default"
-                    }
-                    className="bg-blue-100 text-blue-800"
-                  >
-                    {classroom.capacity}
-                  </Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Students in Classroom */}
-          <Card className="border-blue-100">
-            <CardHeader>
-              <CardTitle className="text-lg text-blue-900">
-                Students in Classroom
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Guardian</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {/* {classroomStudents.map((student) => (
-                      <TableRow key={student.id}>
-                        <TableCell className="font-medium">
-                          {student.fullName}
-                        </TableCell>
-                        <TableCell>{student.email}</TableCell>
-                        <TableCell>{student.guardianName}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              student.status === "Active"
-                                ? "default"
-                                : "secondary"
-                            }
-                            className="bg-blue-100 text-blue-800"
-                          >
-                            {student.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <ViewStudentDetailDialog student={student} />
-                        </TableCell>
-                      </TableRow>
-                    ))} */}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Schedule */}
-          <Card className="border-blue-100">
-            <CardHeader>
-              <CardTitle className="text-lg text-blue-900">
-                Class Schedule
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Day</TableHead>
-                      <TableHead>Time</TableHead>
-                      <TableHead>Subject</TableHead>
-                      <TableHead>Room</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {/* {classroom.schedule.map((item: any, index: number) => (
-                      <TableRow key={index}>
-                        <TableCell className="font-medium">
-                          {item.day}
-                        </TableCell>
-                        <TableCell>{item.time}</TableCell>
-                        <TableCell>{item.subject}</TableCell>
-                        <TableCell>{item.room}</TableCell>
-                      </TableRow>
-                    ))} */}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Assignments */}
-          <Card className="border-blue-100">
-            <CardHeader>
-              <CardTitle className="text-lg text-blue-900">
-                Classroom Assignments
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Title</TableHead>
-                      <TableHead>Subject</TableHead>
-                      <TableHead>Due Date</TableHead>
-                      <TableHead>Created By</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {/* {classroom.assignments.map((assignment: any) => (
-                      <TableRow key={assignment.id}>
-                        <TableCell className="font-medium">
-                          {assignment.title}
-                        </TableCell>
-                        <TableCell>{assignment.subject}</TableCell>
-                        <TableCell>{assignment.dueDate}</TableCell>
-                        <TableCell>{assignment.createdBy}</TableCell>
-                      </TableRow>
-                    ))} */}
-                  </TableBody>
-                </Table>
-              </div>
-              {/* {classroom.assignments.length === 0 && (
-                <p className="text-center text-gray-500 py-4">
-                  No assignments yet
-                </p>
-              )} */}
-            </CardContent>
-          </Card>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 // Enhanced Parent Dialog with Ward Details
 
@@ -1679,11 +1494,9 @@ function ViewScheduleDialog({ schedule }: { schedule: any }) {
 
 function EditScheduleDialog({
   schedule,
-  classrooms,
   onUpdate,
 }: {
   schedule: any;
-  classrooms: any[];
   onUpdate: (data: any) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -1698,6 +1511,8 @@ function EditScheduleDialog({
     subject: schedule.subject,
     type: schedule.type,
   });
+
+  const classrooms = useSchoolStore((state) => state?.classes);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1804,17 +1619,7 @@ function EditScheduleDialog({
             <Label htmlFor="classroom" className="text-blue-700">
               Classroom
             </Label>
-            <Select
-              value={formData.classId}
-              onValueChange={(value) => {
-                const classroom = classrooms.find((c) => c.id === value);
-                setFormData({
-                  ...formData,
-                  classId: value,
-                  className: classroom?.name || "All Classes",
-                });
-              }}
-            >
+            <Select value={formData.classId}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>

@@ -29,7 +29,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Eye, EyeOff, GraduationCap, Mail } from "lucide-react";
-import api from "@/utils/api";
+import api from "@/lib/api";
 
 // Import dashboard components
 import AdminDashboard from "@/components/admin-dashboard";

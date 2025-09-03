@@ -22,8 +22,8 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 
-import api from "@/utils/api";
-import useSchoolStore from "@/utils/stores/useSchoolStore";
+import api from "@/lib/api";
+import useSchoolStore from "@/lib/stores/useSchoolStore";
 
 export default function CreateTeacherDialog() {
   const [open, setOpen] = useState(false);

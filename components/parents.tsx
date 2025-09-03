@@ -19,8 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import useSchoolStore from "@/utils/stores/useSchoolStore";
-import api from "@/utils/api";
+import useSchoolStore from "@/lib/stores/useSchoolStore";
+import api from "@/lib/api";
 
 interface ParentFormData {
   fullName: string;

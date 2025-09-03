@@ -15,12 +15,27 @@ import {
   SelectItem,
   Select,
 } from "./ui/select";
-import { Plus, Edit } from "lucide-react";
+import { Plus, Edit, BookOpen, Eye } from "lucide-react";
+import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { FormEvent, useState } from "react";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
-import api from "@/utils/api";
+import api from "@/lib/api";
+import useSchoolStore, {
+  Classroom,
+  Student,
+} from "@/lib/stores/useSchoolStore";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import {
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+  Table,
+} from "./ui/table";
+import ViewStudentDetailDialog from "./view-student-details-dialog";
 
 export function CreateClassroomDialog() {
   const [open, setOpen] = useState<boolean>(false);
@@ -121,26 +136,33 @@ export function CreateClassroomDialog() {
   );
 }
 
-export function EditClassroomDialog({
-  classroom,
-  onUpdate,
-}: {
-  classroom: any;
-  onUpdate: (data: any) => void;
-}) {
+export function EditClassroomDialog({ classroom }: { classroom: Classroom }) {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: classroom.name,
-    teacherId: classroom.teacherId,
-    teacherName: classroom.teacherName,
-    capacity: classroom.capacity,
-  });
+  const teachers = useSchoolStore((state) => state.school?.teachers);
+  const [teacherId, setTeacherId] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setOpen(false);
-  };
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("name");
+    const capacity = formData.get("capacity");
+    const classDetails = {
+      name,
+      capacity,
+      teacherId,
+      classId: classroom.id,
+    };
+    const response = await api.patch("/class/update-class", classDetails);
+    console.log("response:", response.data);
+    try {
+      setLoading(true);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -165,10 +187,8 @@ export function EditClassroomDialog({
             </Label>
             <Input
               id="name"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
+              name="name"
+              defaultValue={classroom?.name}
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -179,19 +199,18 @@ export function EditClassroomDialog({
               Assign Teacher
             </Label>
             <Select
-              value={formData.teacherId}
-              onValueChange={(value) => {
-                const teacherName =
-                  value === "teacher-1" ? "Jane Teacher" : "John Educator";
-                setFormData({ ...formData, teacherId: value, teacherName });
-              }}
+              defaultValue={classroom.id}
+              onValueChange={(value) => setTeacherId(value)}
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="teacher-1">Jane Teacher</SelectItem>
-                <SelectItem value="teacher-2">John Educator</SelectItem>
+                {teachers?.map((teacher) => (
+                  <SelectItem key={teacher.id} value={teacher.id}>
+                    {teacher.fullName}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -203,13 +222,8 @@ export function EditClassroomDialog({
             <Input
               id="capacity"
               type="number"
-              value={formData.capacity}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  capacity: Number.parseInt(e.target.value) || 30,
-                })
-              }
+              defaultValue={classroom.capacity}
+              name="capacity"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -217,11 +231,213 @@ export function EditClassroomDialog({
 
           <Button
             type="submit"
+            disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
             Update Classroom
           </Button>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ViewClassroomDetailDialog({
+  classroom,
+  students,
+}: {
+  classroom: any;
+  students: Student[] | undefined;
+}) {
+  const [open, setOpen] = useState(false);
+  const newSchool = useSchoolStore((state) => state.school);
+  // const classroomStudents = students.filter((student) =>
+  //   newSchool?.classes?.students.includes(student.id)
+  // );
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
+          <Eye className="w-4 h-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-6xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-blue-900 flex items-center gap-2">
+            <BookOpen className="w-5 h-5" />
+            Classroom Details - {classroom.name}
+          </DialogTitle>
+          <DialogDescription>
+            Complete classroom information with students, schedule, and
+            assignments
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Classroom Info */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Classroom Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label className="font-medium text-blue-700">Teacher:</Label>
+                  <p className="text-sm text-gray-600">
+                    {classroom.teacherName}
+                  </p>
+                </div>
+                <div>
+                  <Label className="font-medium text-blue-700">Students:</Label>
+                  <p className="text-sm text-gray-600">
+                    {students?.length}/{classroom.capacity}
+                  </p>
+                </div>
+                <div>
+                  <Label className="font-medium text-blue-700">Capacity:</Label>
+                  <Badge
+                    variant={
+                      classroom.students >= classroom.capacity
+                        ? "destructive"
+                        : "default"
+                    }
+                    className="bg-blue-100 text-blue-800"
+                  >
+                    {classroom.capacity}
+                  </Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Students in Classroom */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Students in Classroom
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {students?.map((student) => (
+                      <TableRow key={student.id}>
+                        <TableCell className="font-medium">
+                          {student.fullName}
+                        </TableCell>
+
+                        {/* <TableCell>
+                          <Badge
+                            variant={
+                              student.status === "Active"
+                                ? "default"
+                                : "secondary"
+                            }
+                            className="bg-blue-100 text-blue-800"
+                          >
+                            {student.status}
+                          </Badge>
+                        </TableCell> */}
+                        <TableCell>
+                          <ViewStudentDetailDialog id={student.id} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Schedule */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Class Schedule
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Day</TableHead>
+                      <TableHead>Time</TableHead>
+                      <TableHead>Subject</TableHead>
+                      <TableHead>Room</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {classroom?.schedule?.map((item: any, index: number) => (
+                      <TableRow key={index}>
+                        <TableCell className="font-medium">
+                          {item.day}
+                        </TableCell>
+                        <TableCell>{item.time}</TableCell>
+                        <TableCell>{item.subject}</TableCell>
+                        <TableCell>{item.room}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Assignments */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Classroom Assignments
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Title</TableHead>
+                      <TableHead>Subject</TableHead>
+                      <TableHead>Due Date</TableHead>
+                      <TableHead>Created By</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {classroom?.assignments?.map((assignment: any) => (
+                      <TableRow key={assignment.id}>
+                        <TableCell className="font-medium">
+                          {assignment.title}
+                        </TableCell>
+                        <TableCell>{assignment.subject}</TableCell>
+                        <TableCell>{assignment.dueDate}</TableCell>
+                        <TableCell>{assignment.createdBy}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              {classroom.assignments.length === 0 && (
+                <p className="text-center text-gray-500 py-4">
+                  No assignments yet
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </DialogContent>
     </Dialog>
   );

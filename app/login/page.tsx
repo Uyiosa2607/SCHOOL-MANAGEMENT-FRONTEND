@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import api from "@/utils/api";
+import api from "@/lib/api";
 import {
   SelectTrigger,
   SelectValue,
@@ -35,7 +35,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import useSchoolStore from "@/utils/stores/useSchoolStore";
+import useSchoolStore from "@/lib/stores/useSchoolStore";
 
 export default function Login() {
   const [schoolType, setSchoolType] = useState("secondary");

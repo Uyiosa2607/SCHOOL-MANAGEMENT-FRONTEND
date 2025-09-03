@@ -18,8 +18,9 @@ import {
 import { Plus, Edit } from "lucide-react";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
+import useSchoolStore, { Subject } from "@/lib/stores/useSchoolStore";
 import { Label } from "./ui/label";
-import api from "@/utils/api";
+import api from "@/lib/api";
 
 export function CreateSubjectDialog() {
   const [open, setOpen] = useState(false);
@@ -98,13 +99,28 @@ export function CreateSubjectDialog() {
   );
 }
 
-export function EditSubjectDialog({ subject }: { subject: any }) {
+export function EditSubjectDialog({ subject }: { subject: Subject }) {
   const [open, setOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [teacherId, setTeacherId] = useState<string>("");
+  const teachers = useSchoolStore((state) => state.school?.teachers);
 
-  async function handleEditSubject() {
+  async function handleEditSubject(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("name");
+    const subjectDetails = {
+      name,
+      teacherId,
+      subjectId: subject?.id,
+    };
     try {
       setLoading(true);
+      const response = await api.patch(
+        "/subjects/update-subject",
+        subjectDetails
+      );
+      console.log("response:", response.data);
     } catch (error) {
       console.log(error);
     } finally {
@@ -134,7 +150,9 @@ export function EditSubjectDialog({ subject }: { subject: any }) {
               Subject Name
             </Label>
             <Input
+              defaultValue={subject.name}
               id="name"
+              name="name"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -144,13 +162,20 @@ export function EditSubjectDialog({ subject }: { subject: any }) {
             <Label htmlFor="teacher" className="text-blue-700">
               Assign Teacher
             </Label>
-            <Select>
+            <Select
+              defaultValue={subject.teacherId}
+              onValueChange={(value) => setTeacherId(value)}
+              value={teacherId}
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="teacher-1">Jane Teacher</SelectItem>
-                <SelectItem value="teacher-2">John Educator</SelectItem>
+                {teachers?.map((teacher) => (
+                  <SelectItem key={teacher.id} value={teacher.id}>
+                    {teacher.fullName}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

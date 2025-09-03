@@ -13,7 +13,7 @@ interface Parent {
   wards: string[];
 }
 
-interface Teacher {
+export interface Teacher {
   id: string;
   name: string;
   schoolId: string;
@@ -23,7 +23,7 @@ interface Teacher {
   status: string;
 }
 
-interface Classroom {
+export interface Classroom {
   id: string;
   name: string;
   schoolId: string;
@@ -31,13 +31,14 @@ interface Classroom {
   students: Student[];
 }
 
-interface Subject {
+export interface Subject {
   id: string;
   name: string;
   schoolId: string;
+  teacherId: string;
 }
 
-interface School {
+export interface School {
   id: string;
   name: string;
   parents: Parent[];
@@ -46,17 +47,17 @@ interface School {
   teachers: Teacher[];
   students: Student[];
   transactions: Transaction[];
-  schedule: Schedule[];
+  schedules: Schedule[];
 }
 
-interface Class {
+export interface Class {
   id: string;
   name: string;
   schoolId: string;
   teacherId?: string;
 }
 
-interface Transaction {
+export interface Transaction {
   id: string;
   amount: number;
   studentId: string;
@@ -79,14 +80,14 @@ export interface Student {
   status: string;
 }
 
-interface User {
+export interface User {
   id: string;
   role: "ADMIN" | "TEACHER" | "PARENT" | "STUDENT" | "SUPER_ADMIN" | "STAFF";
   schoolId?: string;
   classId?: string;
 }
 
-interface Schedule {
+export interface Schedule {
   id: string;
   type: string;
   date: string;

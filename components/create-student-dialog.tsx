@@ -1,5 +1,5 @@
-import api from "@/utils/api";
-import useSchoolStore from "@/utils/stores/useSchoolStore";
+import api from "@/lib/api";
+import useSchoolStore from "@/lib/stores/useSchoolStore";
 import {
   Dialog,
   DialogTrigger,
