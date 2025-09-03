@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -69,6 +69,7 @@ import {
 import { CreateSubjectDialog, EditSubjectDialog } from "./subjects";
 import CreateStudentDialog from "./create-student-dialog";
 import { CreateTransactionDialog } from "./create-transaction-dialog";
+import api from "@/lib/api";
 
 interface AdminDashboardProps {
   user: any;
@@ -249,12 +250,7 @@ export default function AdminDashboard({
                             <TableCell>
                               <div className="flex space-x-2">
                                 <ViewStudentDetailDialog id={student.id} />
-                                <EditStudentDialog
-                                  student={student}
-                                  onUpdate={(data) =>
-                                    handleUpdateStudent(student.id, data)
-                                  }
-                                />
+                                <EditStudentDialog student={student} />
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -777,39 +773,49 @@ export default function AdminDashboard({
   );
 }
 
-// Enhanced Student Detail Dialog
+//Edit Student Dialog
 
-// Enhanced Classroom Detail Dialog
+function EditStudentDialog({ student }: { student: Student }) {
+  const [open, setOpen] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [classId, setClassId] = useState<string>(student.classId);
+  const classrooms = useSchoolStore((state) => state.school?.classes);
+  const user = useSchoolStore((state) => state.user);
 
-// Enhanced Parent Dialog with Ward Details
+  async function handleUpdateStudent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-// Keep all other existing dialog components with blue theme...
-
-function EditStudentDialog({
-  student,
-  onUpdate,
-}: {
-  student: any;
-  onUpdate: (data: any) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: student.fullName,
-    email: student.email,
-    birthDate: student.birthDate,
-    guardianName: student.guardianName,
-    guardianEmail: student.guardianEmail,
-    guardianPhone: student.guardianPhone,
-    classId: student.classId,
-    className: student.className,
-    status: student.status,
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setOpen(false);
-  };
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("name");
+    const email = formData.get("email");
+    const birthDate = formData.get("birthDate");
+    const guardianName = formData.get("guardianName");
+    const guardianEmail = formData.get("guardianEmail");
+    const guardianPhone = formData.get("guardianPhone");
+    const formDetails = {
+      name,
+      email,
+      birthDate,
+      guardianName,
+      guardianEmail,
+      guardianPhone,
+      schoolId: user?.schoolId,
+      classId,
+      role: "STUDENT",
+    };
+    try {
+      setLoading(true);
+      const response = await api.patch(
+        `/users/update-student?studentId=${student.id}`,
+        formDetails
+      );
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -827,19 +833,30 @@ function EditStudentDialog({
           <DialogTitle className="text-blue-900">Edit Student</DialogTitle>
           <DialogDescription>Update student information</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleUpdateStudent} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="fullName" className="text-blue-700">
               Full Name
             </Label>
             <Input
               id="fullName"
-              value={formData.fullName}
-              onChange={(e) =>
-                setFormData({ ...formData, fullName: e.target.value })
-              }
+              name="name"
+              defaultValue={student.fullName}
               className="border-blue-200 focus:border-blue-500"
               required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="birthDate" className="text-blue-700">
+              Date of Birth
+            </Label>
+            <Input
+              id="birthDate"
+              name="birthDate"
+              type="date"
+              defaultValue={student.birthDate}
+              className="border-blue-200 focus:border-blue-500"
             />
           </div>
 
@@ -850,10 +867,50 @@ function EditStudentDialog({
             <Input
               id="email"
               type="email"
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
+              name="email"
+              defaultValue={student.email}
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="guardianEmail" className="text-blue-700">
+              Guardian Email
+            </Label>
+            <Input
+              id="guardianEmail"
+              type="email"
+              name="guardianEmail"
+              defaultValue={student.guardianEmail}
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="guardianName" className="text-blue-700">
+              Guardian Name
+            </Label>
+            <Input
+              id="guardianName"
+              type="text"
+              name="guardianName"
+              defaultValue={student.guardianName}
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="guardianPhone" className="text-blue-700">
+              Guardian Phone
+            </Label>
+            <Input
+              id="guardianPhone"
+              type="phone"
+              name="guardianPhone"
+              defaultValue={student.guardianPhone}
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -863,12 +920,7 @@ function EditStudentDialog({
             <Label htmlFor="status" className="text-blue-700">
               Status
             </Label>
-            <Select
-              value={formData.status}
-              onValueChange={(value) =>
-                setFormData({ ...formData, status: value })
-              }
-            >
+            <Select>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -880,7 +932,29 @@ function EditStudentDialog({
             </Select>
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="status" className="text-blue-700">
+              Classroom
+            </Label>
+            <Select
+              onValueChange={(value) => setClassId(value)}
+              defaultValue={student.classId}
+            >
+              <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {classrooms?.map((classroom) => (
+                  <SelectItem key={classroom.id} value={classroom.id}>
+                    {classroom.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <Button
+            disabled={loading}
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
