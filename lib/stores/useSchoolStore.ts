@@ -38,16 +38,26 @@ export interface Subject {
   teacherId: string;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  details: string;
+  priority: string;
+  targetAudience: string;
+  createdAt: string;
+}
+
 export interface School {
   id: string;
   name: string;
   parents: Parent[];
-  classes: Classroom[]; //change to classrooms from backend
+  classes: Classroom[];
   subjects: Subject[];
   teachers: Teacher[];
   students: Student[];
   transactions: Transaction[];
   schedules: Schedule[];
+  announcement: Announcement[];
 }
 
 export interface Class {

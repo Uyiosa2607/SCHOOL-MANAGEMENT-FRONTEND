@@ -1,6 +1,5 @@
 "use client";
 
-import type React from "react";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,7 +50,7 @@ import {
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
 import useSchoolStore, {
-  Classroom,
+  Announcement,
   Student,
 } from "@/lib/stores/useSchoolStore";
 import ViewStudentDetailDialog from "./view-student-details-dialog";
@@ -81,15 +80,7 @@ export default function AdminDashboard({
   onLogout,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState("overview");
-  const students = useSchoolStore((state) => state.school?.students);
-  const teachers = useSchoolStore((state) => state.school?.teachers);
-  const parents = useSchoolStore((state) => state.school?.parents);
-  const transactions = useSchoolStore((state) => state.school?.transactions);
-  const classrooms = useSchoolStore((state) => state.school?.classes);
-  const subjects = useSchoolStore((state) => state.school?.subjects);
-  const schedules = useSchoolStore((state) => state.school?.schedules);
-
-  console.log(students);
+  const school = useSchoolStore((state) => state.school);
 
   // Enhanced student data with scores across subjects
   const sidebarItems = [
@@ -232,8 +223,8 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {students &&
-                        students.map((student) => (
+                      {school?.students &&
+                        school?.students.map((student) => (
                           <TableRow key={student.id}>
                             <TableCell className="font-medium">
                               {student.fullName}
@@ -241,7 +232,7 @@ export default function AdminDashboard({
 
                             <TableCell>
                               {
-                                classrooms?.find(
+                                school?.classes?.find(
                                   (c) => c.id === student.classId
                                 )?.name
                               }
@@ -298,43 +289,40 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {teachers &&
-                        teachers.map((teacher) => (
-                          <TableRow key={teacher.id}>
-                            <TableCell className="font-medium">
-                              {teacher.fullName}
-                            </TableCell>
-                            <TableCell>{teacher.phone}</TableCell>
-                            <TableCell>
-                              {
-                                subjects?.find(
-                                  (sub) => sub.teacherId === teacher.id
-                                )?.name
-                              }
-                            </TableCell>
+                      {school?.teachers.map((teacher) => (
+                        <TableRow key={teacher.id}>
+                          <TableCell className="font-medium">
+                            {teacher.fullName}
+                          </TableCell>
+                          <TableCell>{teacher.phone}</TableCell>
+                          <TableCell>
+                            {
+                              school?.subjects?.find(
+                                (sub) => sub.teacherId === teacher.id
+                              )?.name
+                            }
+                          </TableCell>
 
-                            <TableCell>
-                              <div className="flex space-x-2">
-                                <ViewTeacherDialog teacher={teacher} />
-                                <EditTeacherDialog
-                                  teacher={teacher}
-                                  onUpdate={(data) =>
-                                    handleUpdateTeacher(teacher.id, data)
-                                  }
-                                />
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() =>
-                                    handleDeleteTeacher(teacher.id)
-                                  }
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                          <TableCell>
+                            <div className="flex space-x-2">
+                              <ViewTeacherDialog teacher={teacher} />
+                              <EditTeacherDialog
+                                teacher={teacher}
+                                onUpdate={(data) =>
+                                  handleUpdateTeacher(teacher.id, data)
+                                }
+                              />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDeleteTeacher(teacher.id)}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -371,39 +359,38 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {parents &&
-                        parents?.map((parent) => (
-                          <TableRow key={parent.id}>
-                            <TableCell className="font-medium">
-                              {parent.fullName}
-                            </TableCell>
-                            <TableCell>{parent.email}</TableCell>
-                            <TableCell>{parent.phone}</TableCell>
-                            {/* <TableCell>{parent.wards.join(", ")}</TableCell> */}
+                      {school?.parents?.map((parent) => (
+                        <TableRow key={parent.id}>
+                          <TableCell className="font-medium">
+                            {parent.fullName}
+                          </TableCell>
+                          <TableCell>{parent.email}</TableCell>
+                          <TableCell>{parent.phone}</TableCell>
+                          {/* <TableCell>{parent.wards.join(", ")}</TableCell> */}
 
-                            <TableCell>
-                              <div className="flex space-x-2">
-                                <ViewParentDialog
-                                  id={parent.id}
-                                  students={students}
-                                />
-                                <EditParentDialog
-                                  parent={parent}
-                                  onUpdate={(data) =>
-                                    handleUpdateTeacher(parent.id, data)
-                                  }
-                                />
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleDeleteParent(parent.id)}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                          <TableCell>
+                            <div className="flex space-x-2">
+                              <ViewParentDialog
+                                id={parent.id}
+                                students={school?.students}
+                              />
+                              <EditParentDialog
+                                parent={parent}
+                                onUpdate={(data) =>
+                                  handleUpdateTeacher(parent.id, data)
+                                }
+                              />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDeleteParent(parent.id)}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -438,49 +425,48 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {classrooms &&
-                        classrooms.map((classroom) => (
-                          <TableRow key={classroom.id}>
-                            <TableCell className="font-medium">
-                              {classroom.name}
-                            </TableCell>
-                            {/* <TableCell>{classroom.teacherName}</TableCell> */}
-                            <TableCell>
-                              {classroom.students?.length}/{classroom.capacity}
-                            </TableCell>
-                            <TableCell>
-                              <Badge
-                                variant={
-                                  Number(classroom.students.length) >=
-                                  Number(classroom.capacity)
-                                    ? "destructive"
-                                    : "default"
+                      {school?.classes.map((classroom) => (
+                        <TableRow key={classroom.id}>
+                          <TableCell className="font-medium">
+                            {classroom.name}
+                          </TableCell>
+                          {/* <TableCell>{classroom.teacherName}</TableCell> */}
+                          <TableCell>
+                            {classroom.students?.length}/{classroom.capacity}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                Number(classroom.students.length) >=
+                                Number(classroom.capacity)
+                                  ? "destructive"
+                                  : "default"
+                              }
+                              className="bg-blue-100 text-blue-800"
+                            >
+                              {classroom.capacity}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex space-x-2">
+                              <ViewClassroomDetailDialog
+                                classroom={classroom}
+                                students={school?.students}
+                              />
+                              <EditClassroomDialog classroom={classroom} />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                  handleDeleteClassroom(classroom.id)
                                 }
-                                className="bg-blue-100 text-blue-800"
                               >
-                                {classroom.capacity}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex space-x-2">
-                                <ViewClassroomDetailDialog
-                                  classroom={classroom}
-                                  students={students}
-                                />
-                                <EditClassroomDialog classroom={classroom} />
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() =>
-                                    handleDeleteClassroom(classroom.id)
-                                  }
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -513,36 +499,33 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {subjects &&
-                        subjects.map((subject) => (
-                          <TableRow key={subject.id}>
-                            <TableCell className="font-medium">
-                              {subject.name}
-                            </TableCell>
-                            <TableCell>
-                              {
-                                teachers?.find(
-                                  (t) => t.id === subject.teacherId
-                                )?.fullName
-                              }
-                            </TableCell>
-                            {/* <TableCell>{subject.createdAt}</TableCell> */}
-                            <TableCell>
-                              <div className="flex space-x-2">
-                                <EditSubjectDialog subject={subject} />
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() =>
-                                    handleDeleteSubject(subject.id)
-                                  }
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                      {school?.subjects.map((subject) => (
+                        <TableRow key={subject.id}>
+                          <TableCell className="font-medium">
+                            {subject.name}
+                          </TableCell>
+                          <TableCell>
+                            {
+                              school?.teachers.find(
+                                (t) => t.id === subject.teacherId
+                              )?.fullName
+                            }
+                          </TableCell>
+                          {/* <TableCell>{subject.createdAt}</TableCell> */}
+                          <TableCell>
+                            <div className="flex space-x-2">
+                              <EditSubjectDialog subject={subject} />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDeleteSubject(subject.id)}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -579,7 +562,7 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {transactions?.map((transaction) => (
+                      {school?.transactions?.map((transaction) => (
                         <TableRow key={transaction.id}>
                           <TableCell>{transaction.amount}</TableCell>
                           <TableCell>{transaction.type}</TableCell>
@@ -634,20 +617,22 @@ export default function AdminDashboard({
                     <TableHeader>
                       <TableRow>
                         <TableHead>Title</TableHead>
-                        <TableHead>Priority</TableHead>
-                        <TableHead>Target Audience</TableHead>
-                        <TableHead>Created By</TableHead>
+                        {/* <TableHead>Priority</TableHead>
+                        <TableHead>Target Audience</TableHead> */}
                         <TableHead>Date</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {/* {announcements.map((announcement) => (
+                      {school?.announcement?.map((announcement) => (
                         <TableRow key={announcement.id}>
                           <TableCell className="font-medium">
                             {announcement.title}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="font-medium">
+                            {announcement.createdAt}
+                          </TableCell>
+                          {/* <TableCell>
                             <Badge
                               variant={
                                 announcement.priority === "High"
@@ -666,10 +651,8 @@ export default function AdminDashboard({
                             >
                               {announcement.priority}
                             </Badge>
-                          </TableCell>
-                          <TableCell>{announcement.targetAudience}</TableCell>
-                          <TableCell>{announcement.createdBy}</TableCell>
-                          <TableCell>{announcement.createdAt}</TableCell>
+                          </TableCell> */}
+                          {/* <TableCell>{announcement.targetAudience}</TableCell> */}
                           <TableCell>
                             <div className="flex space-x-2">
                               <ViewAnnouncementDialog
@@ -677,7 +660,6 @@ export default function AdminDashboard({
                               />
                               <EditAnnouncementDialog
                                 announcement={announcement}
-                                onUpdate={(data) => {}}
                               />
                               <Button size="sm" variant="outline">
                                 <Trash2 className="w-4 h-4" />
@@ -685,7 +667,7 @@ export default function AdminDashboard({
                             </div>
                           </TableCell>
                         </TableRow>
-                      ))} */}
+                      ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -722,7 +704,7 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {schedules?.map((schedule) => (
+                      {school?.schedules?.map((schedule) => (
                         <TableRow key={schedule.id}>
                           <TableCell className="font-medium">
                             {schedule.title}
@@ -969,28 +951,30 @@ function EditStudentDialog({ student }: { student: Student }) {
 // New Announcement Management Dialogs
 function CreateAnnouncementDialog() {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    title: "",
-    details: "",
-    priority: "Medium",
-    targetAudience: "All",
-    createdAt: new Date().toISOString().split("T")[0],
-    createdBy: "Admin",
-  });
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    setFormData({
-      title: "",
-      details: "",
-      priority: "Medium",
-      targetAudience: "All",
-      createdAt: new Date().toISOString().split("T")[0],
-      createdBy: "Admin",
-    });
-    setOpen(false);
-  };
+  async function handleCreateAnnouncement(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const title = formData.get("title");
+    const details = formData.get("details");
+    const announcementDetails = {
+      title,
+      details,
+    };
+    try {
+      setLoading(true);
+      const response = await api.post(
+        "announcements/create-announcement",
+        announcementDetails
+      );
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1009,7 +993,7 @@ function CreateAnnouncementDialog() {
             Create a school-wide announcement
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleCreateAnnouncement} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title" className="text-blue-700">
               Title
@@ -1017,10 +1001,7 @@ function CreateAnnouncementDialog() {
             <Input
               id="title"
               placeholder="Enter announcement title"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
+              name="title"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1033,24 +1014,18 @@ function CreateAnnouncementDialog() {
             <Textarea
               id="details"
               placeholder="Enter announcement details"
-              value={formData.details}
-              onChange={(e) =>
-                setFormData({ ...formData, details: e.target.value })
-              }
+              name="details"
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <Label htmlFor="priority" className="text-blue-700">
               Priority
             </Label>
             <Select
-              value={formData.priority}
-              onValueChange={(value) =>
-                setFormData({ ...formData, priority: value })
-              }
+            
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
@@ -1061,17 +1036,14 @@ function CreateAnnouncementDialog() {
                 <SelectItem value="Low">Low</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <Label htmlFor="targetAudience" className="text-blue-700">
               Target Audience
             </Label>
             <Select
-              value={formData.targetAudience}
-              onValueChange={(value) =>
-                setFormData({ ...formData, targetAudience: value })
-              }
+            
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
@@ -1083,10 +1055,11 @@ function CreateAnnouncementDialog() {
                 <SelectItem value="Parents">Parents</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
           <Button
             type="submit"
+            disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
             Create Announcement
@@ -1170,24 +1143,35 @@ function ViewAnnouncementDialog({ announcement }: { announcement: any }) {
 
 function EditAnnouncementDialog({
   announcement,
-  onUpdate,
 }: {
-  announcement: any;
-  onUpdate: (data: any) => void;
+  announcement: Announcement;
 }) {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    title: announcement.title,
-    details: announcement.details,
-    priority: announcement.priority,
-    targetAudience: announcement.targetAudience,
-  });
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setOpen(false);
-  };
+  async function handleUpdateAnnouncement(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const title = formData.get("title");
+    const details = formData.get("details");
+    const announcementDetails = {
+      title,
+      details,
+      announcementId: announcement.id,
+    };
+    try {
+      setLoading(true);
+      const response = await api.patch(
+        "announcements/update-announcement",
+        announcementDetails
+      );
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1205,17 +1189,15 @@ function EditAnnouncementDialog({
           <DialogTitle className="text-blue-900">Edit Announcement</DialogTitle>
           <DialogDescription>Update announcement information</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleUpdateAnnouncement} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title" className="text-blue-700">
               Title
             </Label>
             <Input
               id="title"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
+              name="title"
+              defaultValue={announcement.title}
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1227,24 +1209,19 @@ function EditAnnouncementDialog({
             </Label>
             <Textarea
               id="details"
-              value={formData.details}
-              onChange={(e) =>
-                setFormData({ ...formData, details: e.target.value })
-              }
+              name="details"
+              defaultValue={announcement.details}
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <Label htmlFor="priority" className="text-blue-700">
               Priority
             </Label>
             <Select
-              value={formData.priority}
-              onValueChange={(value) =>
-                setFormData({ ...formData, priority: value })
-              }
+             
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
@@ -1255,17 +1232,14 @@ function EditAnnouncementDialog({
                 <SelectItem value="Low">Low</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <Label htmlFor="targetAudience" className="text-blue-700">
               Target Audience
             </Label>
             <Select
-              value={formData.targetAudience}
-              onValueChange={(value) =>
-                setFormData({ ...formData, targetAudience: value })
-              }
+             
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
@@ -1277,9 +1251,10 @@ function EditAnnouncementDialog({
                 <SelectItem value="Parents">Parents</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
           <Button
+            disabled={loading}
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
