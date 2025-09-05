@@ -51,6 +51,7 @@ import {
 import DashboardLayout from "@/components/dashboard-layout";
 import useSchoolStore, {
   Announcement,
+  Schedule,
   Student,
 } from "@/lib/stores/useSchoolStore";
 import ViewStudentDetailDialog from "./view-student-details-dialog";
@@ -697,8 +698,6 @@ export default function AdminDashboard({
                         <TableHead>Title</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Date</TableHead>
-                        <TableHead>Time</TableHead>
-                        <TableHead>Class</TableHead>
                         <TableHead>Subject</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
@@ -726,16 +725,12 @@ export default function AdminDashboard({
                             </Badge>
                           </TableCell>
                           <TableCell>{schedule.date}</TableCell>
-                          <TableCell>{schedule.time}</TableCell>
-                          <TableCell>{schedule.className}</TableCell>
+
                           <TableCell>{schedule.subject}</TableCell>
                           <TableCell>
                             <div className="flex space-x-2">
                               <ViewScheduleDialog schedule={schedule} />
-                              <EditScheduleDialog
-                                schedule={schedule}
-                                onUpdate={() => {}}
-                              />
+                              <EditScheduleDialog schedule={schedule} />
                               <Button size="sm" variant="outline">
                                 <Trash2 className="w-4 h-4" />
                               </Button>
@@ -1449,7 +1444,7 @@ function CreateScheduleDialog() {
   );
 }
 
-function ViewScheduleDialog({ schedule }: { schedule: any }) {
+function ViewScheduleDialog({ schedule }: { schedule: Schedule }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -1478,10 +1473,10 @@ function ViewScheduleDialog({ schedule }: { schedule: any }) {
               <Label className="font-medium text-blue-700">Date:</Label>
               <p className="text-sm text-gray-600">{schedule.date}</p>
             </div>
-            <div>
+            {/* <div>
               <Label className="font-medium text-blue-700">Time:</Label>
               <p className="text-sm text-gray-600">{schedule.time}</p>
-            </div>
+            </div> */}
             <div>
               <Label className="font-medium text-blue-700">Duration:</Label>
               <p className="text-sm text-gray-600">{schedule.duration}</p>
@@ -1497,10 +1492,10 @@ function ViewScheduleDialog({ schedule }: { schedule: any }) {
                 {schedule.type}
               </Badge>
             </div>
-            <div>
+            {/* <div>
               <Label className="font-medium text-blue-700">Classroom:</Label>
               <p className="text-sm text-gray-600">{schedule.className}</p>
-            </div>
+            </div> */}
             <div>
               <Label className="font-medium text-blue-700">Subject:</Label>
               <p className="text-sm text-gray-600">{schedule.subject}</p>
@@ -1512,33 +1507,38 @@ function ViewScheduleDialog({ schedule }: { schedule: any }) {
   );
 }
 
-function EditScheduleDialog({
-  schedule,
-  onUpdate,
-}: {
-  schedule: any;
-  onUpdate: (data: any) => void;
-}) {
+function EditScheduleDialog({ schedule }: { schedule: Schedule }) {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    title: schedule.title,
-    description: schedule.description,
-    date: schedule.date,
-    time: schedule.time,
-    duration: schedule.duration,
-    classId: schedule.classId,
-    className: schedule.className,
-    subject: schedule.subject,
-    type: schedule.type,
-  });
+  const [classId, setClassId] = useState<string>(schedule.classId);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [type, setType] = useState<string>("");
 
-  const classrooms = useSchoolStore((state) => state?.classes);
+  const classrooms = useSchoolStore((state) => state.school?.classes);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setOpen(false);
-  };
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const description = formData.get("description");
+    const date = formData.get("date");
+    const title = formData.get("title");
+    const duration = formData.get("duration");
+    const formDetails = {
+      date,
+      title,
+      duration,
+      description,
+      eventId: schedule.id,
+    };
+    try {
+      setLoading(true);
+      const response = await api.patch("/schedules/update-event", formDetails);
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1563,10 +1563,8 @@ function EditScheduleDialog({
             </Label>
             <Input
               id="title"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
+              name="title"
+              defaultValue={schedule.title}
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1578,10 +1576,8 @@ function EditScheduleDialog({
             </Label>
             <Textarea
               id="description"
-              value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
+              name="description"
+              defaultValue={schedule.description}
               className="border-blue-200 focus:border-blue-500"
             />
           </div>
@@ -1594,30 +1590,28 @@ function EditScheduleDialog({
               <Input
                 id="date"
                 type="date"
-                value={formData.date}
-                onChange={(e) =>
-                  setFormData({ ...formData, date: e.target.value })
-                }
+                name="date"
+                defaultValue={new Date(schedule.date)
+                  .toISOString()
+                  .split("T"[0])
+                  .toString()}
                 className="border-blue-200 focus:border-blue-500"
                 required
               />
             </div>
 
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <Label htmlFor="time" className="text-blue-700">
                 Time
               </Label>
               <Input
                 id="time"
                 type="time"
-                value={formData.time}
-                onChange={(e) =>
-                  setFormData({ ...formData, time: e.target.value })
-                }
+               
                 className="border-blue-200 focus:border-blue-500"
                 required
               />
-            </div>
+            </div> */}
           </div>
 
           <div className="space-y-2">
@@ -1626,10 +1620,9 @@ function EditScheduleDialog({
             </Label>
             <Input
               id="duration"
-              value={formData.duration}
-              onChange={(e) =>
-                setFormData({ ...formData, duration: e.target.value })
-              }
+              name="duration"
+              type="text"
+              defaultValue={schedule.duration}
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1639,13 +1632,16 @@ function EditScheduleDialog({
             <Label htmlFor="classroom" className="text-blue-700">
               Classroom
             </Label>
-            <Select value={formData.classId}>
+            <Select
+              onValueChange={(value) => setClassId(value)}
+              value={classId}
+            >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Classes</SelectItem>
-                {classrooms.map((classroom) => (
+                <SelectItem value="all">select class</SelectItem>
+                {classrooms?.map((classroom) => (
                   <SelectItem key={classroom.id} value={classroom.id}>
                     {classroom.name}
                   </SelectItem>
@@ -1660,10 +1656,7 @@ function EditScheduleDialog({
             </Label>
             <Input
               id="subject"
-              value={formData.subject}
-              onChange={(e) =>
-                setFormData({ ...formData, subject: e.target.value })
-              }
+              name="subject"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1673,12 +1666,7 @@ function EditScheduleDialog({
             <Label htmlFor="type" className="text-blue-700">
               Type
             </Label>
-            <Select
-              value={formData.type}
-              onValueChange={(value) =>
-                setFormData({ ...formData, type: value })
-              }
-            >
+            <Select onValueChange={(value) => setType(value)}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -1692,6 +1680,7 @@ function EditScheduleDialog({
           </div>
 
           <Button
+            disabled={loading}
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >

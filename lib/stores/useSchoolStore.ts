@@ -101,11 +101,11 @@ export interface Schedule {
   id: string;
   type: string;
   date: string;
-  status: string;
+  description: string;
   title: string;
+  duration: string;
+  classId: string;
   subject: string;
-  className: string;
-  time: string;
 }
 
 interface SchoolState {
