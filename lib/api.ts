@@ -11,7 +11,7 @@ interface QueueItem {
 }
 
 const api: AxiosInstance = axios.create({
-  baseURL: "http://localhost:4001/api/v1",
+  baseURL: process.env.NEXT_PUBLIC_BASE_URL,
   timeout: 10000,
   withCredentials: true,
 });
@@ -60,7 +60,12 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await axios.post("/auth/refresh-token", {}, { withCredentials: true }); // Replace with your refresh endpoint
+        await axios.get(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/auth/refresh-token`,
+          {
+            withCredentials: true,
+          }
+        );
         processQueue(null);
         isRefreshing = false;
         return api(originalRequest);
