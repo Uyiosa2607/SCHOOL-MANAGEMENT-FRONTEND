@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog";
 
 import useSchoolStore from "@/lib/stores/useSchoolStore";
+import { useRouter } from "next/navigation";
 
 export default function Login() {
   const [schoolType, setSchoolType] = useState("secondary");
@@ -47,12 +48,15 @@ export default function Login() {
   const fetchSchools = useSchoolStore((state) => state.fetchSchool);
   const user = useSchoolStore((state) => state.user);
 
+  const router = useRouter();
+
   useEffect(() => {
     async function getAuth() {
       try {
         const res = await api.get("/auth/auth-status");
         console.log(res);
         if (res.status === 200) setUser(res.data);
+
         return fetchSchools(res.data);
       } catch (error) {
         console.log(error);
@@ -76,16 +80,12 @@ export default function Login() {
     };
 
     try {
-      const userData = await api.post("/auth/login", loginCredentials);
-      const userInfo = {
-        id: userData.data.userDetails.id,
-        role: userData.data.userDetails.role,
-        schoolId: userData.data.userDetails.schoolId,
-        classId: userData.data.classId,
-      };
-      console.log(userData);
-      setUser(userInfo);
-      fetchSchools(userInfo);
+      const response = await api.post("/auth/login", loginCredentials);
+
+      console.log("user-data:", response.data);
+      setUser(response.data);
+      fetchSchools(response.data);
+      router.push("/dashboard");
     } catch (err) {
       setError("Invalid email or password");
     } finally {
@@ -93,24 +93,8 @@ export default function Login() {
     }
   };
 
-  // If user is logged in, show the appropriate dashboard
   if (user) {
-    switch (user.role) {
-      case "SUPER_ADMIN":
-        return <AdminDashboard user={user} onLogout={() => {}} />;
-      case "ADMIN":
-        return <AdminDashboard user={user} onLogout={() => {}} />;
-      case "TEACHER":
-        return <TeacherDashboard user={user} />;
-      case "STUDENT":
-        return <StudentDashboard user={user} />;
-      case "PARENT":
-        return <ParentDashboard user={user} />;
-      case "STAFF":
-        return <StaffDashboard user={user} />;
-      default:
-        return <div>Unknown role</div>;
-    }
+    router.push("/dashboard");
   }
 
   return (
@@ -127,7 +111,7 @@ export default function Login() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <Label htmlFor="schoolType">School Type</Label>
               <Select value={schoolType} onValueChange={setSchoolType}>
                 <SelectTrigger className="border-blue-200 focus:border-blue-500">
@@ -138,7 +122,7 @@ export default function Login() {
                   <SelectItem value="secondary">Secondary School</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </div> */}
 
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -199,26 +183,6 @@ export default function Login() {
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
-
-          <div className="mt-6 text-sm text-gray-600">
-            <p className="font-medium mb-2">Demo Accounts:</p>
-            <div className="space-y-1 text-xs">
-              <p>Admin: admin@school.com / password</p>
-              <p>Teacher: teacher@school.com / password</p>
-              <p>Student: student@school.com / password</p>
-              <p>Parent: parent@school.com / password</p>
-              <p>Staff: staff@school.com / password</p>
-            </div>
-            <div className="mt-2 p-2 bg-blue-50 rounded text-xs">
-              <p className="font-medium text-blue-800">School Type Info:</p>
-              <p className="text-blue-700">
-                Primary: Parents can submit assignments for students
-              </p>
-              <p className="text-blue-700">
-                Secondary: Students submit their own assignments
-              </p>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>

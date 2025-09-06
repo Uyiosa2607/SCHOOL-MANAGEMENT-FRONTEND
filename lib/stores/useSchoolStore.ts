@@ -29,6 +29,7 @@ export interface Classroom {
   schoolId: string;
   capacity: string;
   students: Student[];
+  teacherId?: string;
 }
 
 export interface Subject {
@@ -60,13 +61,6 @@ export interface School {
   announcement: Announcement[];
 }
 
-export interface Class {
-  id: string;
-  name: string;
-  schoolId: string;
-  teacherId?: string;
-}
-
 export interface Transaction {
   id: string;
   amount: number;
@@ -74,6 +68,14 @@ export interface Transaction {
   date: string;
   type: string;
   status: string;
+}
+
+interface Score {
+  id: string;
+  score: number;
+  studentId: string;
+  subjectId: string;
+  type: string;
 }
 
 export interface Student {
@@ -88,6 +90,7 @@ export interface Student {
   birthDate: string;
   guardianName: string;
   status: string;
+  scores: Score[];
 }
 
 export interface User {
@@ -95,6 +98,8 @@ export interface User {
   role: "ADMIN" | "TEACHER" | "PARENT" | "STUDENT" | "SUPER_ADMIN" | "STAFF";
   schoolId?: string;
   classId?: string;
+  teacher?: Teacher;
+  student?: Student;
 }
 
 export interface Schedule {
@@ -111,7 +116,7 @@ export interface Schedule {
 interface SchoolState {
   user: User | null;
   school: School | null;
-  classes: Class[];
+  classrooms: Classroom[];
   students: Student[];
   parents: Parent[];
   subjects: Subject[];
@@ -129,7 +134,7 @@ interface SchoolState {
 
 const useSchoolStore = create<SchoolState>((set) => ({
   school: null,
-  classes: [],
+  classrooms: [],
   students: [],
   parents: [],
   loading: false,
@@ -172,12 +177,13 @@ const useSchoolStore = create<SchoolState>((set) => ({
   fetchClasses: async (user: User) => {
     set({ loading: true, error: null });
     try {
-      const response = await api.get(`/get-classroom?classId=${user?.classId}`);
-      console.log(response);
+      const response = await api.get(
+        `/class/get-classroom?classId=${user?.classId}`
+      );
+      console.log("classroom records:", response);
       set({
-        classes: response.data.classes,
+        classrooms: response.data,
         loading: false,
-        teachers: response.data.teachers,
       });
     } catch (err) {
       set({ error: "Failed to fetch classes", loading: false });
@@ -209,7 +215,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
   reset: () => {
     set({
       school: null,
-      classes: [],
+      classrooms: [],
       students: [],
       transactions: [],
       loading: false,

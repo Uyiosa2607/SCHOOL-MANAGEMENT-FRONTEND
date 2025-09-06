@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -58,320 +58,17 @@ import {
   GraduationCap,
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
+import useSchoolStore, { Student } from "@/lib/stores/useSchoolStore";
 
-interface TeacherDashboardProps {
-  user: any;
-}
-
-const teacherData = {
-  id: "teacher-1",
-  fullName: "Jane Teacher",
-  classrooms: [
-    {
-      id: "class-1",
-      name: "Grade 10A",
-      students: [
-        {
-          id: "student-1",
-          fullName: "Alice Johnson",
-          email: "alice@example.com",
-          birthDate: "2008-05-15",
-          guardianName: "Mary Johnson",
-          guardianEmail: "mary@example.com",
-          guardianPhone: "+1234567890",
-          status: "Active",
-          scores: [
-            {
-              subject: "Mathematics",
-              score: 85,
-              maxScore: 100,
-              date: "2024-01-15",
-              teacher: "Jane Teacher",
-            },
-            {
-              subject: "Physics",
-              score: 78,
-              maxScore: 100,
-              date: "2024-01-14",
-              teacher: "Jane Teacher",
-            },
-          ],
-          assignments: [
-            {
-              id: 1,
-              title: "Algebra Quiz",
-              subject: "Mathematics",
-              status: "Submitted",
-              dueDate: "2024-01-20",
-              score: 85,
-            },
-            {
-              id: 2,
-              title: "Physics Lab Report",
-              subject: "Physics",
-              status: "Pending",
-              dueDate: "2024-01-25",
-              score: null,
-            },
-          ],
-          attendance: [
-            { date: "2024-01-15", subject: "Mathematics", status: "PRESENT" },
-            { date: "2024-01-15", subject: "Physics", status: "PRESENT" },
-            { date: "2024-01-14", subject: "English", status: "LATE" },
-          ],
-          remarks: [
-            {
-              id: 1,
-              teacher: "Jane Teacher",
-              subject: "Mathematics",
-              remark: "Excellent performance in algebra",
-              date: "2024-01-15",
-            },
-            {
-              id: 2,
-              teacher: "Jane Teacher",
-              subject: "Physics",
-              remark: "Needs improvement in lab work",
-              date: "2024-01-14",
-            },
-          ],
-        },
-        {
-          id: "student-2",
-          fullName: "Bob Smith",
-          email: "bob@example.com",
-          birthDate: "2008-03-22",
-          guardianName: "John Smith",
-          guardianEmail: "john@example.com",
-          guardianPhone: "+1234567891",
-          status: "Active",
-          scores: [
-            {
-              subject: "Mathematics",
-              score: 78,
-              maxScore: 100,
-              date: "2024-01-15",
-              teacher: "Jane Teacher",
-            },
-            {
-              subject: "Physics",
-              score: 82,
-              maxScore: 100,
-              date: "2024-01-14",
-              teacher: "Jane Teacher",
-            },
-          ],
-          assignments: [
-            {
-              id: 1,
-              title: "Algebra Quiz",
-              subject: "Mathematics",
-              status: "Submitted",
-              dueDate: "2024-01-20",
-              score: 78,
-            },
-            {
-              id: 2,
-              title: "Physics Lab Report",
-              subject: "Physics",
-              status: "Submitted",
-              dueDate: "2024-01-25",
-              score: 82,
-            },
-          ],
-          attendance: [
-            { date: "2024-01-15", subject: "Mathematics", status: "PRESENT" },
-            { date: "2024-01-15", subject: "Physics", status: "ABSENT" },
-            { date: "2024-01-14", subject: "English", status: "PRESENT" },
-          ],
-          remarks: [
-            {
-              id: 1,
-              teacher: "Jane Teacher",
-              subject: "Mathematics",
-              remark: "Good progress, keep it up",
-              date: "2024-01-15",
-            },
-          ],
-        },
-        {
-          id: "student-3",
-          fullName: "Charlie Brown",
-          email: "charlie@example.com",
-          birthDate: "2008-07-10",
-          guardianName: "Sarah Brown",
-          guardianEmail: "sarah@example.com",
-          guardianPhone: "+1234567892",
-          status: "Active",
-          scores: [
-            {
-              subject: "Mathematics",
-              score: 92,
-              maxScore: 100,
-              date: "2024-01-15",
-              teacher: "Jane Teacher",
-            },
-            {
-              subject: "Physics",
-              score: 88,
-              maxScore: 100,
-              date: "2024-01-14",
-              teacher: "Jane Teacher",
-            },
-          ],
-          assignments: [
-            {
-              id: 1,
-              title: "Algebra Quiz",
-              subject: "Mathematics",
-              status: "Submitted",
-              dueDate: "2024-01-20",
-              score: 92,
-            },
-            {
-              id: 2,
-              title: "Physics Lab Report",
-              subject: "Physics",
-              status: "Submitted",
-              dueDate: "2024-01-25",
-              score: 88,
-            },
-          ],
-          attendance: [
-            { date: "2024-01-15", subject: "Mathematics", status: "PRESENT" },
-            { date: "2024-01-15", subject: "Physics", status: "PRESENT" },
-            { date: "2024-01-14", subject: "English", status: "PRESENT" },
-          ],
-          remarks: [
-            {
-              id: 1,
-              teacher: "Jane Teacher",
-              subject: "Mathematics",
-              remark: "Outstanding student, shows great potential",
-              date: "2024-01-15",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "class-2",
-      name: "Grade 10B",
-      students: [
-        {
-          id: "student-4",
-          fullName: "Diana Prince",
-          email: "diana@example.com",
-          birthDate: "2008-01-18",
-          guardianName: "Steve Prince",
-          guardianEmail: "steve@example.com",
-          guardianPhone: "+1234567893",
-          status: "Active",
-          scores: [
-            {
-              subject: "Mathematics",
-              score: 90,
-              maxScore: 100,
-              date: "2024-01-15",
-              teacher: "Jane Teacher",
-            },
-            {
-              subject: "Physics",
-              score: 85,
-              maxScore: 100,
-              date: "2024-01-14",
-              teacher: "Jane Teacher",
-            },
-          ],
-          assignments: [
-            {
-              id: 1,
-              title: "Algebra Quiz",
-              subject: "Mathematics",
-              status: "Submitted",
-              dueDate: "2024-01-20",
-              score: 90,
-            },
-          ],
-          attendance: [
-            { date: "2024-01-15", subject: "Mathematics", status: "PRESENT" },
-            { date: "2024-01-15", subject: "Physics", status: "PRESENT" },
-          ],
-          remarks: [],
-        },
-        {
-          id: "student-5",
-          fullName: "Edward Norton",
-          email: "edward@example.com",
-          birthDate: "2008-09-05",
-          guardianName: "Helen Norton",
-          guardianEmail: "helen@example.com",
-          guardianPhone: "+1234567894",
-          status: "Active",
-          scores: [
-            {
-              subject: "Mathematics",
-              score: 75,
-              maxScore: 100,
-              date: "2024-01-15",
-              teacher: "Jane Teacher",
-            },
-            {
-              subject: "Physics",
-              score: 80,
-              maxScore: 100,
-              date: "2024-01-14",
-              teacher: "Jane Teacher",
-            },
-          ],
-          assignments: [
-            {
-              id: 1,
-              title: "Algebra Quiz",
-              subject: "Mathematics",
-              status: "Pending",
-              dueDate: "2024-01-20",
-              score: null,
-            },
-          ],
-          attendance: [
-            { date: "2024-01-15", subject: "Mathematics", status: "LATE" },
-            { date: "2024-01-15", subject: "Physics", status: "PRESENT" },
-          ],
-          remarks: [
-            {
-              id: 1,
-              teacher: "Jane Teacher",
-              subject: "Mathematics",
-              remark: "Needs to improve punctuality",
-              date: "2024-01-15",
-            },
-          ],
-        },
-      ],
-    },
-  ],
-  subjects: [
-    { id: "subject-1", name: "Mathematics", teacherId: "teacher-1" },
-    { id: "subject-2", name: "Physics", teacherId: "teacher-1" },
-  ],
-};
-
-export default function TeacherDashboard({
-  user,
-  onLogout,
-}: TeacherDashboardProps) {
+export default function TeacherDashboard() {
   const [activeTab, setActiveTab] = useState("classrooms");
+  const classrooms = useSchoolStore((state) => state?.classrooms);
+  const fetchClasses = useSchoolStore((state) => state.fetchClasses);
+  const user = useSchoolStore((state) => state.user);
 
-  const [subjects, setSubjects] = useState([
-    {
-      id: 1,
-      name: "Mathematics",
-      teacherId: "teacher-1",
-      createdAt: "2024-01-15",
-    },
-    { id: 2, name: "Physics", teacherId: "teacher-1", createdAt: "2024-01-15" },
-  ]);
+  useEffect(() => {
+    fetchClasses(user!);
+  }, []);
 
   const [assignments, setAssignments] = useState([
     {
@@ -532,15 +229,15 @@ export default function TeacherDashboard({
   };
 
   const handleUpdateSubject = (id: number, updatedData: any) => {
-    setSubjects(
-      subjects.map((subject) =>
-        subject.id === id ? { ...subject, ...updatedData } : subject
-      )
-    );
+    // setSubjects(
+    //   subjects.map((subject) =>
+    //     subject.id === id ? { ...subject, ...updatedData } : subject
+    //   )
+    // );
   };
 
   const handleDeleteSubject = (id: number) => {
-    setSubjects(subjects.filter((subject) => subject.id !== id));
+    // setSubjects(subjects.filter((subject) => subject.id !== id));
   };
 
   const handleAddRemark = (studentId: string, remarkData: any) => {
@@ -551,7 +248,7 @@ export default function TeacherDashboard({
   return (
     <DashboardLayout
       user={user}
-      onLogout={onLogout}
+      onLogout={() => {}}
       sidebarItems={sidebarItems}
       activeTab={activeTab}
       onTabChange={setActiveTab}
@@ -562,7 +259,7 @@ export default function TeacherDashboard({
             Teacher Dashboard
           </h1>
           <Button
-            onClick={onLogout}
+            onClick={() => {}}
             variant="outline"
             className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
           >
@@ -575,42 +272,44 @@ export default function TeacherDashboard({
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-blue-900">My Classrooms</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {teacherData.classrooms.map((classroom) => (
-                <Card key={classroom.id} className="border-blue-100">
-                  <CardHeader>
-                    <CardTitle className="text-blue-900">
-                      {classroom.name}
-                    </CardTitle>
-                    <CardDescription>
-                      {classroom.students.length} students
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <h4 className="font-medium text-blue-700">Students:</h4>
-                      <div className="space-y-1">
-                        {classroom.students.slice(0, 3).map((student) => (
-                          <div
-                            key={student.id}
-                            className="text-sm text-gray-600"
-                          >
-                            {student.fullName}
-                          </div>
-                        ))}
-                        {classroom.students.length > 3 && (
-                          <div className="text-sm text-gray-500">
-                            +{classroom.students.length - 3} more students
-                          </div>
-                        )}
+              {classrooms
+                .filter((cls) => cls?.teacherId === user?.teacher?.id)
+                .map((classroom) => (
+                  <Card key={classroom.id} className="border-blue-100">
+                    <CardHeader>
+                      <CardTitle className="text-blue-900">
+                        {classroom.name}
+                      </CardTitle>
+                      <CardDescription>
+                        {classroom.students.length} students
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <h4 className="font-medium text-blue-700">Students:</h4>
+                        <div className="space-y-1">
+                          {classroom.students.slice(0, 3).map((student) => (
+                            <div
+                              key={student.id}
+                              className="text-sm text-gray-600"
+                            >
+                              {student.fullName}
+                            </div>
+                          ))}
+                          {classroom.students.length > 3 && (
+                            <div className="text-sm text-gray-500">
+                              +{classroom.students.length - 3} more students
+                            </div>
+                          )}
+                        </div>
+                        <ViewClassroomStudentsDialog
+                          classroom={classroom}
+                          onAddRemark={handleAddRemark}
+                        />
                       </div>
-                      <ViewClassroomStudentsDialog
-                        classroom={classroom}
-                        onAddRemark={handleAddRemark}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                ))}
             </div>
           </div>
         )}
@@ -622,7 +321,7 @@ export default function TeacherDashboard({
             </h2>
 
             <div className="grid gap-6">
-              {teacherData.classrooms.map((classroom) => (
+              {classrooms?.map((classroom) => (
                 <Card key={classroom.id} className="border-blue-100">
                   <CardHeader>
                     <CardTitle className="text-blue-900 flex items-center gap-2">
@@ -690,11 +389,7 @@ export default function TeacherDashboard({
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <h2 className="text-2xl font-bold text-blue-900">My Subjects</h2>
-              <CreateSubjectDialog
-                onSubjectCreated={(newSubject) =>
-                  setSubjects([...subjects, { ...newSubject, id: Date.now() }])
-                }
-              />
+              <CreateSubjectDialog onSubjectCreated={(newSubject) => {}} />
             </div>
 
             <Card className="border-blue-100">
@@ -1325,8 +1020,9 @@ function ViewClassroomStudentsDialog({
 }
 
 // Enhanced Student Detail Dialog for Teachers
-function ViewStudentDetailDialog({ student }: { student: any }) {
+function ViewStudentDetailDialog({ student }: { student: Student }) {
   const [open, setOpen] = useState(false);
+  const classrooms = useSchoolStore((state) => state?.classrooms);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1469,7 +1165,7 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {student.assignments.map((assignment: any) => (
+                    {/* {student?.submissions.map((assignment: any) => (
                       <TableRow key={assignment.id}>
                         <TableCell className="font-medium">
                           {assignment.title}
@@ -1505,7 +1201,7 @@ function ViewStudentDetailDialog({ student }: { student: any }) {
                           )}
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ))} */}
                   </TableBody>
                 </Table>
               </div>
