@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -62,41 +62,13 @@ import useSchoolStore, { Student } from "@/lib/stores/useSchoolStore";
 
 export default function TeacherDashboard() {
   const [activeTab, setActiveTab] = useState("classrooms");
-  const classrooms = useSchoolStore((state) => state?.classrooms);
+  const classRooms = useSchoolStore((state) => state?.classrooms);
   const fetchClasses = useSchoolStore((state) => state.fetchClasses);
   const user = useSchoolStore((state) => state.user);
 
   useEffect(() => {
     fetchClasses(user!);
   }, []);
-
-  const [assignments, setAssignments] = useState([
-    {
-      id: 1,
-      title: "Algebra Quiz",
-      description: "Basic algebra problems covering linear equations",
-      classId: "class-1",
-      className: "Grade 10A",
-      teacherId: "teacher-1",
-      createdAt: "2024-01-15",
-      submissions: [
-        {
-          id: "sub-1",
-          studentId: "student-1",
-          studentName: "Alice Johnson",
-          content: "Submitted",
-          createdAt: "2024-01-16",
-        },
-        {
-          id: "sub-2",
-          studentId: "student-2",
-          studentName: "Bob Smith",
-          content: "Submitted",
-          createdAt: "2024-01-17",
-        },
-      ],
-    },
-  ]);
 
   const [scores, setScores] = useState([
     {
@@ -160,30 +132,6 @@ export default function TeacherDashboard() {
       subject: "Physics",
       type: "Document",
       uploadDate: "2024-01-14",
-    },
-  ]);
-
-  const [students, setStudents] = useState([
-    {
-      id: 1,
-      name: "Alice Johnson",
-      class: "Grade 10A",
-      attendance: "PRESENT",
-      score: 85,
-    },
-    {
-      id: 2,
-      name: "Bob Smith",
-      class: "Grade 10A",
-      attendance: "ABSENT",
-      score: 78,
-    },
-    {
-      id: 3,
-      name: "Charlie Brown",
-      class: "Grade 10A",
-      attendance: "LATE",
-      score: 92,
     },
   ]);
 
@@ -272,7 +220,7 @@ export default function TeacherDashboard() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-blue-900">My Classrooms</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {classrooms
+              {classRooms
                 .filter((cls) => cls?.teacherId === user?.teacher?.id)
                 .map((classroom) => (
                   <Card key={classroom.id} className="border-blue-100">
@@ -321,7 +269,7 @@ export default function TeacherDashboard() {
             </h2>
 
             <div className="grid gap-6">
-              {classrooms?.map((classroom) => (
+              {classRooms.map((classroom) => (
                 <Card key={classroom.id} className="border-blue-100">
                   <CardHeader>
                     <CardTitle className="text-blue-900 flex items-center gap-2">
@@ -407,7 +355,7 @@ export default function TeacherDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {subjects.map((subject) => (
+                      {/* {subjects.map((subject) => (
                         <TableRow key={subject.id}>
                           <TableCell className="font-medium">
                             {subject.name}
@@ -431,7 +379,7 @@ export default function TeacherDashboard() {
                             </div>
                           </TableCell>
                         </TableRow>
-                      ))}
+                      ))} */}
                     </TableBody>
                   </Table>
                 </div>
@@ -444,14 +392,7 @@ export default function TeacherDashboard() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <h2 className="text-2xl font-bold text-blue-900">Assignments</h2>
-              <CreateAssignmentDialog
-                onAssignmentCreated={(newAssignment) =>
-                  setAssignments([
-                    ...assignments,
-                    { ...newAssignment, id: Date.now(), submissions: [] },
-                  ])
-                }
-              />
+              <CreateAssignmentDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -471,26 +412,31 @@ export default function TeacherDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {assignments.map((assignment) => (
-                        <TableRow key={assignment.id}>
-                          <TableCell className="font-medium">
-                            {assignment.title}
-                          </TableCell>
-                          <TableCell>{assignment.className}</TableCell>
-                          <TableCell>{assignment.createdAt}</TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="outline"
-                              className="bg-blue-50 text-blue-700"
-                            >
-                              {assignment.submissions.length} submissions
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <ViewSubmissionsDialog assignment={assignment} />
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {classRooms?.flatMap((classroom) =>
+                        (classroom.assignments || []).map((assignment: any) => (
+                          <TableRow key={assignment.id}>
+                            <TableCell className="font-medium">
+                              {assignment.title}
+                            </TableCell>
+                            <TableCell>
+                              {assignment.className || classroom.name}
+                            </TableCell>
+                            <TableCell>{assignment.createdAt}</TableCell>
+                            <TableCell>
+                              <Badge
+                                variant="outline"
+                                className="bg-blue-50 text-blue-700"
+                              >
+                                {assignment.submissions?.length ?? 0}{" "}
+                                submissions
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <ViewSubmissionsDialog assignment={assignment} />
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
                     </TableBody>
                   </Table>
                 </div>
@@ -775,13 +721,16 @@ export default function TeacherDashboard() {
                 Attendance Management
               </h2>
               <div className="flex flex-col sm:flex-row gap-2">
-                <Select defaultValue="10a">
+                <Select defaultValue="Select class">
                   <SelectTrigger className="w-full sm:w-40 border-blue-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="10a">Grade 10A</SelectItem>
-                    <SelectItem value="10b">Grade 10B</SelectItem>
+                    {classRooms.map((classroom) => (
+                      <SelectItem key={classroom.id} value={classroom.id}>
+                        {classroom.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <Input type="date" className="w-full sm:w-40 border-blue-200" />
@@ -807,38 +756,44 @@ export default function TeacherDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {students.map((student) => (
-                        <TableRow key={student.id}>
-                          <TableCell className="font-medium">
-                            {student.name}
-                          </TableCell>
-                          <TableCell>{student.class}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center space-x-2">
+                      {classRooms
+                        .flatMap((cls) => cls.students)
+                        .map((student) => (
+                          <TableRow key={student.id}>
+                            <TableCell className="font-medium">
+                              {student.fullName}
+                            </TableCell>
+                            <TableCell>{student.className}</TableCell>
+                            <TableCell>
+                              {/* <div className="flex items-center space-x-2">
                               {getAttendanceIcon(student.attendance)}
                               <span>{student.attendance}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Select
-                              value={student.attendance}
-                              onValueChange={(value) =>
-                                handleAttendanceChange(student.id, value)
-                              }
-                            >
-                              <SelectTrigger className="w-32 border-blue-200">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="PRESENT">Present</SelectItem>
-                                <SelectItem value="ABSENT">Absent</SelectItem>
-                                <SelectItem value="LATE">Late</SelectItem>
-                                <SelectItem value="EXCUSED">Excused</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                            </div> */}
+                            </TableCell>
+                            <TableCell>
+                              <Select
+                              // value={student.attendance}
+                              // onValueChange={(value) =>
+                              //   handleAttendanceChange(student.id, value)
+                              // }
+                              >
+                                <SelectTrigger className="w-32 border-blue-200">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="PRESENT">
+                                    Present
+                                  </SelectItem>
+                                  <SelectItem value="ABSENT">Absent</SelectItem>
+                                  <SelectItem value="LATE">Late</SelectItem>
+                                  <SelectItem value="EXCUSED">
+                                    Excused
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -1217,8 +1172,8 @@ function ViewStudentDetailDialog({ student }: { student: Student }) {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {student.remarks && student.remarks.length > 0 ? (
-                  student.remarks.map((remark: any) => (
+                {student.remarks!.length > 0 ? (
+                  student.remarks?.map((remark: any) => (
                     <div key={remark.id} className="p-4 bg-blue-50 rounded-lg">
                       <div className="flex justify-between items-start mb-2">
                         <div>
@@ -1263,7 +1218,7 @@ function ViewStudentDetailDialog({ student }: { student: Student }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {student.attendance.map((record: any, index: number) => (
+                    {student?.attendance?.map((record: any, index: number) => (
                       <TableRow key={index}>
                         <TableCell>{record.date}</TableCell>
                         <TableCell>{record.subject}</TableCell>
@@ -1489,14 +1444,11 @@ function EditSubjectDialog({
   onUpdate: (data: any) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: subject.name,
-    teacherId: subject.teacherId,
-  });
+  const classRooms = useSchoolStore((state) => state.classrooms);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdate(formData);
+
     setOpen(false);
   };
 
@@ -1544,32 +1496,22 @@ function EditSubjectDialog({
   );
 }
 
-function CreateAssignmentDialog({
-  onAssignmentCreated,
-}: {
-  onAssignmentCreated: (assignment: any) => void;
-}) {
+function CreateAssignmentDialog() {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    classId: "",
-    className: "",
-    createdAt: new Date().toISOString().split("T")[0],
-  });
+  const [loading, Setloading] = useState<boolean>(false);
+  const classRooms = useSchoolStore((state) => state.classrooms);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onAssignmentCreated(formData);
-    setFormData({
-      title: "",
-      description: "",
-      classId: "",
-      className: "",
-      createdAt: new Date().toISOString().split("T")[0],
-    });
-    setOpen(false);
-  };
+  async function handleCreateAssignment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    try {
+      Setloading(true);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      Setloading(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1588,7 +1530,7 @@ function CreateAssignmentDialog({
             Create a new assignment for your classroom
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleCreateAssignment} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title" className="text-blue-700">
               Assignment Title
@@ -1596,10 +1538,7 @@ function CreateAssignmentDialog({
             <Input
               id="title"
               placeholder="Enter assignment title"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
+              name="title"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1609,24 +1548,12 @@ function CreateAssignmentDialog({
             <Label htmlFor="classroom" className="text-blue-700">
               Classroom
             </Label>
-            <Select
-              value={formData.classId}
-              onValueChange={(value) => {
-                const classroom = teacherData.classrooms.find(
-                  (c) => c.id === value
-                );
-                setFormData({
-                  ...formData,
-                  classId: value,
-                  className: classroom?.name || "",
-                });
-              }}
-            >
+            <Select>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select classroom" />
               </SelectTrigger>
               <SelectContent>
-                {teacherData.classrooms.map((classroom) => (
+                {classRooms.map((classroom) => (
                   <SelectItem key={classroom.id} value={classroom.id}>
                     {classroom.name}
                   </SelectItem>
@@ -1642,16 +1569,14 @@ function CreateAssignmentDialog({
             <Textarea
               id="description"
               placeholder="Assignment description"
-              value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
+              name="description"
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
           <Button
+            disabled={loading}
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
@@ -1675,6 +1600,8 @@ function CreateScoreDialog({
     subjectId: "subject-1",
     score: 0,
   });
+
+  const classrooms = useSchoolStore((state) => state.classrooms);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1709,7 +1636,7 @@ function CreateScoreDialog({
             <Select
               value={formData.studentId}
               onValueChange={(value) => {
-                const student = teacherData.classrooms
+                const student = classRooms
                   .flatMap((c) => c.students)
                   .find((s) => s.id === value);
                 setFormData({
@@ -1723,7 +1650,7 @@ function CreateScoreDialog({
                 <SelectValue placeholder="Select student" />
               </SelectTrigger>
               <SelectContent>
-                {teacherData.classrooms.flatMap((classroom) =>
+                {classrooms.flatMap((classroom) =>
                   classroom.students.map((student) => (
                     <SelectItem key={student.id} value={student.id}>
                       {student.fullName} ({classroom.name})
@@ -1774,6 +1701,7 @@ function CreateEventDialog({
   onEventCreated: (event: any) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const classrooms = useSchoolStore((state) => state.classrooms);
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -1863,7 +1791,7 @@ function CreateEventDialog({
             <Select
               value={formData.classId}
               onValueChange={(value) => {
-                const selectedClassroom = teacherData.classrooms.find(
+                const selectedClassroom = classrooms.find(
                   (c) => c.id === value
                 );
                 setFormData({
@@ -1877,7 +1805,7 @@ function CreateEventDialog({
                 <SelectValue placeholder="Select classroom" />
               </SelectTrigger>
               <SelectContent>
-                {teacherData.classrooms.map((classroom) => (
+                {classrooms.map((classroom) => (
                   <SelectItem key={classroom.id} value={classroom.id}>
                     {classroom.name}
                   </SelectItem>
@@ -1992,6 +1920,7 @@ function CreateClassAnnouncementDialog({
   onAnnouncementCreated: (announcement: any) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const classRooms = useSchoolStore((state) => state.classrooms);
   const [formData, setFormData] = useState({
     title: "",
     details: "",
@@ -2074,7 +2003,7 @@ function CreateClassAnnouncementDialog({
                 <SelectValue placeholder="Select classroom" />
               </SelectTrigger>
               <SelectContent>
-                {teacherData.classrooms.map((classroom) => (
+                {classRooms.map((classroom) => (
                   <SelectItem key={classroom.id} value={classroom.id}>
                     {classroom.name}
                   </SelectItem>

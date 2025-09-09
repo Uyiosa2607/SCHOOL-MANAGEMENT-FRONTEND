@@ -1,10 +1,4 @@
 "use client";
-
-import AdminDashboard from "@/components/admin-dashboard";
-import ParentDashboard from "@/components/parent-dashboard";
-import StaffDashboard from "@/components/staff-dashboard";
-import StudentDashboard from "@/components/student-dashboard";
-import TeacherDashboard from "@/components/teacher-dashboard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Card,
@@ -14,18 +8,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import api from "@/lib/api";
-import {
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@radix-ui/react-select";
+import {} from "@radix-ui/react-select";
 import { GraduationCap, EyeOff, Eye, Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FormEvent, useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+
 import {
   Dialog,
   DialogContent,
@@ -56,8 +45,6 @@ export default function Login() {
         const res = await api.get("/auth/auth-status");
         console.log(res);
         if (res.status === 200) setUser(res.data);
-
-        return fetchSchools(res.data);
       } catch (error) {
         console.log(error);
       }

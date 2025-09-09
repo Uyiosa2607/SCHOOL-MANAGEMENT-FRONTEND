@@ -23,6 +23,13 @@ export interface Teacher {
   status: string;
 }
 
+export interface Assignment {
+  id: string;
+  title: string;
+  classId: string;
+  description: string;
+}
+
 export interface Classroom {
   id: string;
   name: string;
@@ -30,6 +37,7 @@ export interface Classroom {
   capacity: string;
   students: Student[];
   teacherId?: string;
+  assignments: Assignment[];
 }
 
 export interface Subject {
@@ -52,7 +60,7 @@ export interface School {
   id: string;
   name: string;
   parents: Parent[];
-  classes: Classroom[];
+  classrooms: Classroom[]; //remember to change this on the backend
   subjects: Subject[];
   teachers: Teacher[];
   students: Student[];
@@ -84,13 +92,15 @@ export interface Student {
   classId: string;
   guardianPhone: string;
   guardianEmail: string;
-  className: string;
+  className?: string;
   schoolId: string;
   email: string;
   birthDate: string;
   guardianName: string;
   status: string;
+  attendance?: string[];
   scores: Score[];
+  remarks?: string[];
 }
 
 export interface User {
@@ -177,7 +187,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
   fetchClasses: async (user: User) => {
     set({ loading: true, error: null });
     try {
-      const response = await api.get(
+      const response = await api.get<Classroom[]>(
         `/class/get-classroom?classId=${user?.classId}`
       );
       console.log("classroom records:", response);
