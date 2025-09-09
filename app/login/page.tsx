@@ -39,18 +39,18 @@ export default function Login() {
 
   const router = useRouter();
 
-  useEffect(() => {
-    async function getAuth() {
-      try {
-        const res = await api.get("/auth/auth-status");
-        console.log(res);
-        if (res.status === 200) setUser(res.data);
-      } catch (error) {
-        console.log(error);
-      }
-    }
-    getAuth();
-  }, []);
+  // useEffect(() => {
+  //   async function getAuth() {
+  //     try {
+  //       const res = await api.get("/auth/auth-status");
+  //       console.log(res);
+  //       if (res.status === 200) setUser(res.data);
+  //     } catch (error) {
+  //       console.log(error);
+  //     }
+  //   }
+  //   getAuth();
+  // }, []);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

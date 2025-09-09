@@ -58,16 +58,24 @@ import {
   GraduationCap,
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
-import useSchoolStore, { Student } from "@/lib/stores/useSchoolStore";
+import useSchoolStore, {
+  Assignment,
+  Student,
+  Subject,
+} from "@/lib/stores/useSchoolStore";
+import api from "@/lib/api";
 
 export default function TeacherDashboard() {
   const [activeTab, setActiveTab] = useState("classrooms");
   const classRooms = useSchoolStore((state) => state?.classrooms);
   const fetchClasses = useSchoolStore((state) => state.fetchClasses);
+  const fetchSubjects = useSchoolStore((state) => state.fetchSubjects);
   const user = useSchoolStore((state) => state.user);
+  const subjects = useSchoolStore((state) => state.subjects);
 
   useEffect(() => {
     fetchClasses(user!);
+    fetchSubjects();
   }, []);
 
   const [scores, setScores] = useState([
@@ -355,7 +363,7 @@ export default function TeacherDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {/* {subjects.map((subject) => (
+                      {subjects.map((subject) => (
                         <TableRow key={subject.id}>
                           <TableCell className="font-medium">
                             {subject.name}
@@ -363,12 +371,7 @@ export default function TeacherDashboard() {
                           <TableCell>{subject.createdAt}</TableCell>
                           <TableCell>
                             <div className="flex space-x-2">
-                              <EditSubjectDialog
-                                subject={subject}
-                                onUpdate={(data) =>
-                                  handleUpdateSubject(subject.id, data)
-                                }
-                              />
+                              <EditSubjectDialog subject={subject} />
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -379,7 +382,7 @@ export default function TeacherDashboard() {
                             </div>
                           </TableCell>
                         </TableRow>
-                      ))} */}
+                      ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -451,14 +454,10 @@ export default function TeacherDashboard() {
               <h2 className="text-2xl font-bold text-blue-900">
                 Student Scoring
               </h2>
-              <CreateScoreDialog
-                onScoreCreated={(newScore) =>
-                  setScores([
-                    ...scores,
-                    { ...newScore, id: Date.now().toString() },
-                  ])
-                }
-              />
+              <div className="flex gap-2">
+                <CreateScoreDialog />
+                <BulkScoreEntryDialog />
+              </div>
             </div>
 
             <Card className="border-blue-100">
@@ -477,27 +476,64 @@ export default function TeacherDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {scores.map((score) => (
-                        <TableRow key={score.id}>
-                          <TableCell className="font-medium">
-                            {score.studentName}
-                          </TableCell>
-                          <TableCell>Mathematics</TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="outline"
-                              className="bg-blue-50 text-blue-700"
-                            >
-                              {score.score}/100
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Button size="sm" variant="outline">
-                              <Edit className="w-4 h-4" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {classRooms
+                        ?.flatMap((classroom) => classroom?.students)
+                        ?.flatMap((student) => student?.scores)
+                        ?.map((score) => (
+                          <TableRow key={score?.id}>
+                            <TableCell className="font-medium">
+                              {
+                                classRooms
+                                  .flatMap((classroom) => classroom.students)
+                                  .find(
+                                    (student) => student.id === score?.studentId
+                                  )?.fullName
+                              }
+                            </TableCell>
+                            <TableCell>
+                              {
+                                subjects.find(
+                                  (subject) => subject.id === score?.subjectId
+                                )?.name
+                              }
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                variant="outline"
+                                className="bg-blue-50 text-blue-700"
+                              >
+                                {score?.score}/100
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex space-x-2">
+                                <EditScoreDialog
+                                  score={score}
+                                  onUpdate={(data) => {
+                                    // setScores(
+                                    //   scores.map((s) =>
+                                    //     s.id === score.id ? { ...s, ...data } : s
+                                    //   )
+                                    // );
+                                  }}
+                                />
+                                <ViewScoreDetailDialog score={score} />
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  // onClick={() => {
+                                  //   setScores(
+                                  //     scores.filter((s) => s.id !== score.id)
+                                  //   );
+                                  // }}
+                                  className="border-red-200 text-red-700 hover:bg-red-50"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -1436,13 +1472,7 @@ function CreateSubjectDialog({
   );
 }
 
-function EditSubjectDialog({
-  subject,
-  onUpdate,
-}: {
-  subject: any;
-  onUpdate: (data: any) => void;
-}) {
+function EditSubjectDialog({ subject }: { subject: Subject }) {
   const [open, setOpen] = useState(false);
   const classRooms = useSchoolStore((state) => state.classrooms);
 
@@ -1475,10 +1505,8 @@ function EditSubjectDialog({
             </Label>
             <Input
               id="name"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
+              name="name"
+              defaultValue={subject.name}
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1499,13 +1527,31 @@ function EditSubjectDialog({
 function CreateAssignmentDialog() {
   const [open, setOpen] = useState(false);
   const [loading, Setloading] = useState<boolean>(false);
+  const [classId, setClassId] = useState<string>("");
   const classRooms = useSchoolStore((state) => state.classrooms);
+  const user = useSchoolStore((state) => state.user);
 
   async function handleCreateAssignment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get("title");
+    const description = formData.get("description");
+
+    const assignmentDetails = {
+      title: name,
+      description,
+      classId,
+      teacherId: user?.teacher?.id,
+    };
 
     try {
       Setloading(true);
+
+      const response = await api.post(
+        "/assignments/create-assignment",
+        assignmentDetails
+      );
+      console.log("response:", response.data);
     } catch (error) {
       console.log(error);
     } finally {
@@ -1548,7 +1594,7 @@ function CreateAssignmentDialog() {
             <Label htmlFor="classroom" className="text-blue-700">
               Classroom
             </Label>
-            <Select>
+            <Select onValueChange={(value) => setClassId(value)}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select classroom" />
               </SelectTrigger>
@@ -1588,32 +1634,32 @@ function CreateAssignmentDialog() {
   );
 }
 
-function CreateScoreDialog({
-  onScoreCreated,
-}: {
-  onScoreCreated: (score: any) => void;
-}) {
+function CreateScoreDialog() {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    studentId: "",
-    studentName: "",
-    subjectId: "subject-1",
-    score: 0,
-  });
-
+  const [loading, setLoading] = useState<boolean>(false);
+  const [studentId, setStudentId] = useState<string>("");
+  const [subjectId, setSubjectId] = useState<string>("");
   const classrooms = useSchoolStore((state) => state.classrooms);
+  const subjects = useSchoolStore((state) => state.subjects);
+  const [type, setType] = useState<string>("test");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onScoreCreated(formData);
-    setFormData({
-      studentId: "",
-      studentName: "",
-      subjectId: "subject-1",
-      score: 0,
-    });
-    setOpen(false);
-  };
+  async function handleCreateScore(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const score = formData.get("score");
+    const scoreDetails = {
+      score: Number(score),
+      studentId,
+      subjectId,
+      type,
+    };
+    try {
+      const response = await api.post("/scores/add-score", scoreDetails);
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1628,24 +1674,12 @@ function CreateScoreDialog({
           <DialogTitle className="text-blue-900">Add Student Score</DialogTitle>
           <DialogDescription>Record a score for a student</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleCreateScore} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="student" className="text-blue-700">
               Student
             </Label>
-            <Select
-              value={formData.studentId}
-              onValueChange={(value) => {
-                const student = classRooms
-                  .flatMap((c) => c.students)
-                  .find((s) => s.id === value);
-                setFormData({
-                  ...formData,
-                  studentId: value,
-                  studentName: student?.fullName || "",
-                });
-              }}
-            >
+            <Select onValueChange={(value) => setStudentId(value)}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select student" />
               </SelectTrigger>
@@ -1671,19 +1705,48 @@ function CreateScoreDialog({
               min="0"
               max="100"
               placeholder="Enter score"
-              value={formData.score}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  score: Number.parseInt(e.target.value) || 0,
-                })
-              }
+              name="score"
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="testType" className="text-blue-700">
+              Test Type
+            </Label>
+            <Select onValueChange={(value) => setType(value)}>
+              <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Quiz">Quiz</SelectItem>
+                <SelectItem value="Test">Test</SelectItem>
+                <SelectItem value="Exam">Exam</SelectItem>
+                <SelectItem value="Assignment">Assignment</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="student" className="text-blue-700">
+              Subject
+            </Label>
+            <Select onValueChange={(value) => setSubjectId(value)}>
+              <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                <SelectValue placeholder="Select Subject" />
+              </SelectTrigger>
+              <SelectContent>
+                {subjects.map((subject) => (
+                  <SelectItem key={subject.id} value={subject.id}>
+                    {subject.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           <Button
+            disabled={loading}
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
@@ -1989,7 +2052,7 @@ function CreateClassAnnouncementDialog({
             <Select
               value={formData.classId}
               onValueChange={(value) => {
-                const selectedClassroom = teacherData.classrooms.find(
+                const selectedClassroom = classRooms.find(
                   (c) => c.id === value
                 );
                 setFormData({
@@ -2183,7 +2246,7 @@ function EditAnnouncementDialog({
   );
 }
 
-function ViewSubmissionsDialog({ assignment }: { assignment: any }) {
+function ViewSubmissionsDialog({ assignment }: { assignment: Assignment }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -2202,7 +2265,7 @@ function ViewSubmissionsDialog({ assignment }: { assignment: any }) {
           <DialogTitle className="text-blue-900">
             {assignment.title} - Submissions
           </DialogTitle>
-          <DialogDescription>{assignment.className}</DialogDescription>
+          <DialogDescription>{assignment.classId}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="overflow-x-auto">
@@ -2216,7 +2279,7 @@ function ViewSubmissionsDialog({ assignment }: { assignment: any }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {assignment.submissions.map((submission: any) => (
+                {assignment?.submissions?.map((submission: any) => (
                   <TableRow key={submission.id}>
                     <TableCell className="font-medium">
                       {submission.studentName}
@@ -2237,7 +2300,7 @@ function ViewSubmissionsDialog({ assignment }: { assignment: any }) {
               </TableBody>
             </Table>
           </div>
-          {assignment.submissions.length === 0 && (
+          {assignment?.submissions?.length === 0 && (
             <p className="text-center text-gray-500 py-4">No submissions yet</p>
           )}
         </div>
@@ -2377,6 +2440,506 @@ function UploadMaterialDialog({
             Upload Material
           </Button>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function EditScoreDialog({
+  score,
+  onUpdate,
+}: {
+  score: any;
+  onUpdate: (data: any) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    score: score.score,
+    maxScore: 100,
+    subject: "Mathematics",
+    date: new Date().toISOString().split("T")[0],
+    remarks: "",
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdate(formData);
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
+          <Edit className="w-4 h-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="text-blue-900">
+            Edit Score - {score.studentName}
+          </DialogTitle>
+          <DialogDescription>
+            Update the student's score and details
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="score" className="text-blue-700">
+              Score
+            </Label>
+            <Input
+              id="score"
+              type="number"
+              min="0"
+              max={formData.maxScore}
+              value={formData.score}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  score: Number.parseInt(e.target.value) || 0,
+                })
+              }
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="maxScore" className="text-blue-700">
+              Maximum Score
+            </Label>
+            <Input
+              id="maxScore"
+              type="number"
+              min="1"
+              value={formData.maxScore}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  maxScore: Number.parseInt(e.target.value) || 100,
+                })
+              }
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="subject" className="text-blue-700">
+              Subject
+            </Label>
+            <Select
+              value={formData.subject}
+              onValueChange={(value) =>
+                setFormData({ ...formData, subject: value })
+              }
+            >
+              <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Mathematics">Mathematics</SelectItem>
+                <SelectItem value="Physics">Physics</SelectItem>
+                <SelectItem value="English">English</SelectItem>
+                <SelectItem value="History">History</SelectItem>
+                <SelectItem value="Chemistry">Chemistry</SelectItem>
+                <SelectItem value="Biology">Biology</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="date" className="text-blue-700">
+              Date
+            </Label>
+            <Input
+              id="date"
+              type="date"
+              value={formData.date}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="remarks" className="text-blue-700">
+              Remarks (Optional)
+            </Label>
+            <Textarea
+              id="remarks"
+              placeholder="Add any remarks about this score..."
+              value={formData.remarks}
+              onChange={(e) =>
+                setFormData({ ...formData, remarks: e.target.value })
+              }
+              className="border-blue-200 focus:border-blue-500"
+            />
+          </div>
+
+          <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+            <span className="text-blue-700 font-medium">Percentage:</span>
+            <span className="text-blue-900 font-bold text-lg">
+              {Math.round((formData.score / formData.maxScore) * 100)}%
+            </span>
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            Update Score
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BulkScoreEntryDialog() {
+  const [open, setOpen] = useState(false);
+  const classRooms = useSchoolStore((state) => state.classrooms);
+  const subjects = useSchoolStore((state) => state.subjects);
+  const [subjectId, setSubjectId] = useState<string>("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    setOpen(false);
+  };
+
+  const updateStudentScore = (studentId: string, score: number) => {};
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+          <Plus className="w-4 h-4 mr-2" />
+          Bulk Score Entry
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-blue-900">Bulk Score Entry</DialogTitle>
+          <DialogDescription>
+            Enter scores for multiple students at once
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Test Details */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Test Details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="subject" className="text-blue-700">
+                  Subject
+                </Label>
+                <Select onValueChange={(value) => setSubjectId(value)}>
+                  <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {subjects.map((subject) => (
+                      <SelectItem value={subject.id}>{subject.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="testType" className="text-blue-700">
+                  Test Type
+                </Label>
+                <Select>
+                  <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Quiz">Quiz</SelectItem>
+                    <SelectItem value="Test">Test</SelectItem>
+                    <SelectItem value="Exam">Exam</SelectItem>
+                    <SelectItem value="Assignment">Assignment</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="date" className="text-blue-700">
+                  Date
+                </Label>
+                <Input
+                  id="date"
+                  type="date"
+                  className="border-blue-200 focus:border-blue-500"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="maxScore" className="text-blue-700">
+                  Maximum Score
+                </Label>
+                <Input
+                  id="maxScore"
+                  type="number"
+                  min="1"
+                  className="border-blue-200 focus:border-blue-500"
+                  required
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Student Scores */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Student Scores
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student Name</TableHead>
+                      <TableHead>Score</TableHead>
+                      <TableHead>Percentage</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {classRooms
+                      .flatMap((classroom) => classroom.students)
+                      .map((student) => (
+                        <TableRow key={student.id}>
+                          <TableCell className="font-medium">
+                            {student.fullName}
+                          </TableCell>
+                          <TableCell>
+                            <Input
+                              type="number"
+                              min="0"
+                              // max={formData.maxScore}
+
+                              className="w-20 border-blue-200 focus:border-blue-500"
+                            />
+                          </TableCell>
+                          {/* <TableCell>
+                            <Badge
+                              variant="outline"
+                              className="bg-blue-50 text-blue-700"
+                            >
+                              {Math.round(
+                                (student.score / formData.maxScore) * 100
+                              )}
+                              %
+                            </Badge>
+                          </TableCell> */}
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            Save All Scores
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ViewScoreDetailDialog({ score }: { score: any }) {
+  const [open, setOpen] = useState(false);
+
+  // Mock detailed score data
+  const scoreDetails = {
+    ...score,
+    subject: "Mathematics",
+    maxScore: 100,
+    date: "2024-01-15",
+    teacher: "Jane Teacher",
+    testType: "Quiz",
+    remarks: "Good performance, shows understanding of concepts",
+    breakdown: [
+      { section: "Algebra", score: 25, maxScore: 30 },
+      { section: "Geometry", score: 20, maxScore: 25 },
+      { section: "Statistics", score: 22, maxScore: 25 },
+      { section: "Problem Solving", score: 18, maxScore: 20 },
+    ],
+    classAverage: 78,
+    rank: 2,
+    totalStudents: 25,
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
+          <Eye className="w-4 h-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-blue-900 flex items-center gap-2">
+            <GraduationCap className="w-5 h-5" />
+            Score Details - {scoreDetails.studentName}
+          </DialogTitle>
+          <DialogDescription>
+            Detailed breakdown of student performance
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Score Overview */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Score Overview
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <div className="text-3xl font-bold text-blue-900">
+                    {scoreDetails.score}
+                  </div>
+                  <div className="text-sm text-blue-700">Score</div>
+                </div>
+                <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <div className="text-3xl font-bold text-blue-900">
+                    {Math.round(
+                      (scoreDetails.score / scoreDetails.maxScore) * 100
+                    )}
+                    %
+                  </div>
+                  <div className="text-sm text-blue-700">Percentage</div>
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <Label className="font-medium text-blue-700">Subject:</Label>
+                  <p className="text-gray-600">{scoreDetails.subject}</p>
+                </div>
+                <div>
+                  <Label className="font-medium text-blue-700">
+                    Test Type:
+                  </Label>
+                  <p className="text-gray-600">{scoreDetails.testType}</p>
+                </div>
+                <div>
+                  <Label className="font-medium text-blue-700">Date:</Label>
+                  <p className="text-gray-600">{scoreDetails.date}</p>
+                </div>
+                <div>
+                  <Label className="font-medium text-blue-700">Teacher:</Label>
+                  <p className="text-gray-600">{scoreDetails.teacher}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Score Breakdown */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Score Breakdown
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {scoreDetails.breakdown.map((section, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  >
+                    <span className="font-medium">{section.section}</span>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-gray-600">
+                        {section.score}/{section.maxScore}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className="bg-blue-50 text-blue-700"
+                      >
+                        {Math.round((section.score / section.maxScore) * 100)}%
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Class Performance */}
+          <Card className="border-blue-100">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-900">
+                Class Performance
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="p-3 bg-green-50 rounded-lg">
+                  <div className="text-2xl font-bold text-green-700">
+                    {scoreDetails.rank}
+                  </div>
+                  <div className="text-sm text-green-600">Class Rank</div>
+                </div>
+                <div className="p-3 bg-blue-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-700">
+                    {scoreDetails.classAverage}%
+                  </div>
+                  <div className="text-sm text-blue-600">Class Average</div>
+                </div>
+                <div className="p-3 bg-gray-50 rounded-lg">
+                  <div className="text-2xl font-bold text-gray-700">
+                    {scoreDetails.totalStudents}
+                  </div>
+                  <div className="text-sm text-gray-600">Total Students</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Teacher Remarks */}
+          {scoreDetails.remarks && (
+            <Card className="border-blue-100">
+              <CardHeader>
+                <CardTitle className="text-lg text-blue-900">
+                  Teacher Remarks
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="p-4 bg-blue-50 rounded-lg">
+                  <p className="text-gray-700">{scoreDetails.remarks}</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

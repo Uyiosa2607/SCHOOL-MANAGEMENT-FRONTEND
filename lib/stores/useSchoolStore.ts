@@ -2,7 +2,7 @@ import { create } from "zustand";
 import api from "../api";
 
 // Define data interfaces
-interface Parent {
+export interface Parent {
   id: string;
   name: string;
   schoolId: string;
@@ -11,6 +11,13 @@ interface Parent {
   email: string;
   status: string;
   wards: string[];
+}
+
+export interface Submission {
+  id: string;
+  contentUrl: string;
+  assignmentId: string;
+  studentId: string;
 }
 
 export interface Teacher {
@@ -28,6 +35,7 @@ export interface Assignment {
   title: string;
   classId: string;
   description: string;
+  submissions?: Submission[];
 }
 
 export interface Classroom {
@@ -45,6 +53,7 @@ export interface Subject {
   name: string;
   schoolId: string;
   teacherId: string;
+  createdAt: string;
 }
 
 export interface Announcement {
@@ -99,7 +108,7 @@ export interface Student {
   guardianName: string;
   status: string;
   attendance?: string[];
-  scores: Score[];
+  scores?: Score[];
   remarks?: string[];
 }
 
@@ -138,6 +147,7 @@ interface SchoolState {
   fetchSchool: (user: User) => Promise<void>;
   fetchClasses: (user: User, schoolId?: string) => Promise<void>;
   fetchStudents: (user: User, classId?: string) => Promise<void>;
+  fetchSubjects: () => Promise<void>;
   setUser: (user: User) => void;
   reset: () => void;
 }
@@ -193,6 +203,20 @@ const useSchoolStore = create<SchoolState>((set) => ({
       console.log("classroom records:", response);
       set({
         classrooms: response.data,
+        loading: false,
+      });
+    } catch (err) {
+      set({ error: "Failed to fetch classes", loading: false });
+    }
+  },
+
+  fetchSubjects: async () => {
+    set({ loading: true, error: null });
+    try {
+      const response = await api.get<Subject[]>("/subjects/get-subjects");
+      console.log("classroom records:", response);
+      set({
+        subjects: response.data,
         loading: false,
       });
     } catch (err) {
