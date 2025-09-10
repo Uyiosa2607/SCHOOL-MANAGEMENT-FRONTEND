@@ -60,6 +60,8 @@ import {
 import DashboardLayout from "@/components/dashboard-layout";
 import useSchoolStore, {
   Assignment,
+  Classroom,
+  Schedule,
   Student,
   Subject,
 } from "@/lib/stores/useSchoolStore";
@@ -77,23 +79,6 @@ export default function TeacherDashboard() {
     fetchClasses(user!);
     fetchSubjects();
   }, []);
-
-  const [scores, setScores] = useState([
-    {
-      id: "score-1",
-      studentId: "student-1",
-      studentName: "Alice Johnson",
-      subjectId: "subject-1",
-      score: 85,
-    },
-    {
-      id: "score-2",
-      studentId: "student-2",
-      studentName: "Bob Smith",
-      subjectId: "subject-1",
-      score: 78,
-    },
-  ]);
 
   const [classAnnouncements, setClassAnnouncements] = useState([
     {
@@ -170,15 +155,7 @@ export default function TeacherDashboard() {
     }
   };
 
-  const handleAttendanceChange = (studentId: number, newStatus: string) => {
-    setStudents(
-      students.map((student) =>
-        student.id === studentId
-          ? { ...student, attendance: newStatus }
-          : student
-      )
-    );
-  };
+  const handleAttendanceChange = (studentId: number, newStatus: string) => {};
 
   const saveAttendance = () => {
     alert("Attendance saved successfully!");
@@ -546,14 +523,7 @@ export default function TeacherDashboard() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <h2 className="text-2xl font-bold text-blue-900">Class Events</h2>
-              <CreateEventDialog
-                onEventCreated={(newEvent) =>
-                  setSchedules([
-                    ...schedules,
-                    { ...newEvent, id: Date.now().toString() },
-                  ])
-                }
-              />
+              <CreateEventDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -570,7 +540,6 @@ export default function TeacherDashboard() {
                         <TableHead>Title</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Date</TableHead>
-                        <TableHead>Time</TableHead>
                         <TableHead>Classroom</TableHead>
                         <TableHead>Subject</TableHead>
                         <TableHead>Status</TableHead>
@@ -578,33 +547,47 @@ export default function TeacherDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {schedules.map((schedule) => (
-                        <TableRow key={schedule.id}>
-                          <TableCell className="font-medium">
-                            {schedule.title}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={
-                                schedule.type === "Exam"
-                                  ? "destructive"
-                                  : "default"
+                      {classRooms
+                        .flatMap((classroom) => classroom.schedules)
+                        .map((schedule) => (
+                          <TableRow key={schedule.id}>
+                            <TableCell className="font-medium">
+                              {schedule.title}
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                variant={
+                                  schedule.type === "Exam"
+                                    ? "destructive"
+                                    : "default"
+                                }
+                                className={
+                                  schedule.type === "Exam"
+                                    ? ""
+                                    : "bg-blue-100 text-blue-800"
+                                }
+                              >
+                                {schedule.type}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>{schedule.date}</TableCell>
+                            <TableCell>
+                              {
+                                classRooms.find(
+                                  (classroom) =>
+                                    classroom.id === schedule.classId
+                                )?.name
                               }
-                              className={
-                                schedule.type === "Exam"
-                                  ? ""
-                                  : "bg-blue-100 text-blue-800"
+                            </TableCell>
+                            {/* <TableCell>
+                              {
+                                subjects.find(
+                                  (sub) => sub.id === schedule.subject
+                                )?.name
                               }
-                            >
-                              {schedule.type}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>{schedule.date}</TableCell>
-                          <TableCell>{schedule.time}</TableCell>
-                          <TableCell>{schedule.className}</TableCell>
-                          <TableCell>{schedule.subject}</TableCell>
-                          <TableCell>
-                            <Badge
+                            </TableCell> */}
+                            <TableCell>
+                              {/* <Badge
                               variant={
                                 schedule.isCompleted ? "default" : "secondary"
                               }
@@ -615,30 +598,28 @@ export default function TeacherDashboard() {
                               }
                             >
                               {schedule.isCompleted ? "Completed" : "Pending"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex space-x-2">
-                              <Button size="sm" variant="outline">
-                                <Edit className="w-4 h-4" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  setSchedules(
-                                    schedules.filter(
-                                      (s) => s.id !== schedule.id
-                                    )
-                                  );
-                                }}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                            </Badge> */}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex space-x-2">
+                                <EditScheduledEventDialog event={schedule} />
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    setSchedules(
+                                      schedules.filter(
+                                        (s) => s.id !== schedule.id
+                                      )
+                                    );
+                                  }}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -1758,45 +1739,42 @@ function CreateScoreDialog() {
   );
 }
 
-function CreateEventDialog({
-  onEventCreated,
-}: {
-  onEventCreated: (event: any) => void;
-}) {
+function CreateEventDialog() {
   const [open, setOpen] = useState(false);
   const classrooms = useSchoolStore((state) => state.classrooms);
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    date: "",
-    time: "",
-    duration: "",
-    classId: "",
-    className: "",
-    subject: "",
-    type: "Class",
-    isCompleted: false,
-    createdBy: "Jane Teacher",
-  });
+  const [classId, setClassId] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [type, setType] = useState<string>("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onEventCreated(formData);
-    setFormData({
-      title: "",
-      description: "",
-      date: "",
-      time: "",
-      duration: "",
-      classId: "",
-      className: "",
-      subject: "",
-      type: "Class",
-      isCompleted: false,
-      createdBy: "Jane Teacher",
-    });
-    setOpen(false);
-  };
+  async function handleCreateSchedule(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+
+    const title = formData.get("title");
+    const description = formData.get("description");
+    const date = formData.get("date");
+    const time = formData.get("time");
+    const duration = formData.get("duration");
+
+    const scheduleDetails = {
+      title,
+      description,
+      date,
+      duration,
+      classId,
+      type,
+    };
+
+    try {
+      setLoading(true);
+      const response = await api.post("/schedules/add-event", scheduleDetails);
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1815,7 +1793,7 @@ function CreateEventDialog({
             Schedule an event for your classroom
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleCreateSchedule} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title" className="text-blue-700">
               Event Title
@@ -1823,10 +1801,7 @@ function CreateEventDialog({
             <Input
               id="title"
               placeholder="Enter event title"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
+              name="title"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1839,10 +1814,7 @@ function CreateEventDialog({
             <Textarea
               id="description"
               placeholder="Enter event description"
-              value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
+              name="description"
               className="border-blue-200 focus:border-blue-500"
             />
           </div>
@@ -1851,19 +1823,7 @@ function CreateEventDialog({
             <Label htmlFor="classroom" className="text-blue-700">
               Classroom
             </Label>
-            <Select
-              value={formData.classId}
-              onValueChange={(value) => {
-                const selectedClassroom = classrooms.find(
-                  (c) => c.id === value
-                );
-                setFormData({
-                  ...formData,
-                  classId: value,
-                  className: selectedClassroom?.name || "",
-                });
-              }}
-            >
+            <Select onValueChange={(value) => setClassId(value)}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select classroom" />
               </SelectTrigger>
@@ -1885,16 +1845,13 @@ function CreateEventDialog({
               <Input
                 id="date"
                 type="date"
-                value={formData.date}
-                onChange={(e) =>
-                  setFormData({ ...formData, date: e.target.value })
-                }
+                name="date"
                 className="border-blue-200 focus:border-blue-500"
                 required
               />
             </div>
 
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <Label htmlFor="time" className="text-blue-700">
                 Time
               </Label>
@@ -1908,7 +1865,7 @@ function CreateEventDialog({
                 className="border-blue-200 focus:border-blue-500"
                 required
               />
-            </div>
+            </div> */}
           </div>
 
           <div className="space-y-2">
@@ -1918,10 +1875,7 @@ function CreateEventDialog({
             <Input
               id="duration"
               placeholder="e.g., 2 hours"
-              value={formData.duration}
-              onChange={(e) =>
-                setFormData({ ...formData, duration: e.target.value })
-              }
+              name="duration"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1934,10 +1888,7 @@ function CreateEventDialog({
             <Input
               id="subject"
               placeholder="Enter subject"
-              value={formData.subject}
-              onChange={(e) =>
-                setFormData({ ...formData, subject: e.target.value })
-              }
+              name="subject"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1947,12 +1898,7 @@ function CreateEventDialog({
             <Label htmlFor="type" className="text-blue-700">
               Type
             </Label>
-            <Select
-              value={formData.type}
-              onValueChange={(value) =>
-                setFormData({ ...formData, type: value })
-              }
-            >
+            <Select onValueChange={(value) => setType(value)}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
               </SelectTrigger>
@@ -1966,6 +1912,7 @@ function CreateEventDialog({
           </div>
 
           <Button
+            disabled={loading}
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
@@ -2940,6 +2887,176 @@ function ViewScoreDetailDialog({ score }: { score: any }) {
             </Card>
           )}
         </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function EditScheduledEventDialog({ event }: { event: Schedule }) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [classId, setClassId] = useState<string>(event.classId);
+  const [type, setType] = useState<string>(event.type);
+  const classrooms = useSchoolStore((state) => state.classrooms);
+
+  async function handleUpdateSchedule(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+
+    const title = formData.get("title");
+    const description = formData.get("description");
+    const date = formData.get("date");
+    const time = formData.get("time");
+    const duration = formData.get("duration");
+
+    const scheduleDetails = {
+      title,
+      description,
+      date,
+      time,
+      duration,
+      classId,
+      type,
+    };
+
+    try {
+      setLoading(true);
+      const response = await api.patch(
+        "/schedules/update-event",
+        scheduleDetails
+      );
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-blue-200 text-blue-700 hover:bg-blue-50 bg-transparent"
+        >
+          <Edit className="w-4 h-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="text-blue-900">
+            Edit Scheduled Event
+          </DialogTitle>
+          <DialogDescription>Update event details below</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleUpdateSchedule} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="title" className="text-blue-700">
+              Event Title
+            </Label>
+            <Input
+              id="title"
+              name="title"
+              defaultValue={event.title}
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="description" className="text-blue-700">
+              Description
+            </Label>
+            <Textarea
+              id="description"
+              name="description"
+              defaultValue={event.description}
+              className="border-blue-200 focus:border-blue-500"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="classroom" className="text-blue-700">
+              Classroom
+            </Label>
+            <Select
+              onValueChange={(value) => setClassId(value)}
+              defaultValue={event.classId}
+            >
+              <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                <SelectValue placeholder="Select classroom" />
+              </SelectTrigger>
+              <SelectContent>
+                {classrooms.map((classroom) => (
+                  <SelectItem key={classroom.id} value={classroom.id}>
+                    {classroom.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="date" className="text-blue-700">
+                Date
+              </Label>
+              <Input
+                id="date"
+                type="date"
+                name="date"
+                defaultValue={event.date.toString()}
+                className="border-blue-200 focus:border-blue-500"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="duration" className="text-blue-700">
+                Duration
+              </Label>
+              <Input
+                id="duration"
+                name="duration"
+                defaultValue={event.duration}
+                className="border-blue-200 focus:border-blue-500"
+                required
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="subject" className="text-blue-700">
+              Subject
+            </Label>
+            <Input
+              id="subject"
+              name="subject"
+              defaultValue={event.subject}
+              className="border-blue-200 focus:border-blue-500"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="type" className="text-blue-700">
+              Type
+            </Label>
+            <Select value={type} onValueChange={(value) => setType(value)}>
+              <SelectTrigger className="border-blue-200 focus:border-blue-500">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Class">Class</SelectItem>
+                <SelectItem value="Exam">Exam</SelectItem>
+                <SelectItem value="Event">Event</SelectItem>
+                <SelectItem value="Meeting">Meeting</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            disabled={loading}
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            Update Event
+          </Button>
+        </form>
       </DialogContent>
     </Dialog>
   );

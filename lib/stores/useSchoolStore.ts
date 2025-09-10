@@ -46,6 +46,7 @@ export interface Classroom {
   students: Student[];
   teacherId?: string;
   assignments: Assignment[];
+  schedules: Schedule[];
 }
 
 export interface Subject {

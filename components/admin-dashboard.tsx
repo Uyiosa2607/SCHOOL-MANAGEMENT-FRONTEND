@@ -426,7 +426,7 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {school?.classes.map((classroom) => (
+                      {school?.classrooms.map((classroom) => (
                         <TableRow key={classroom.id}>
                           <TableCell className="font-medium">
                             {classroom.name}
@@ -1265,7 +1265,7 @@ function EditAnnouncementDialog({
 function CreateScheduleDialog() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const classRooms = useSchoolStore((state) => state.school?.classes);
+  const classRooms = useSchoolStore((state) => state.school?.classrooms);
   const [classId, setClassId] = useState<string>("");
   const [type, setType] = useState<string>("");
 
