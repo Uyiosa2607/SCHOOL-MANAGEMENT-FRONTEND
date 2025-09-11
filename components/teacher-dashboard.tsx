@@ -59,6 +59,7 @@ import {
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
 import useSchoolStore, {
+  Announcement,
   Assignment,
   Classroom,
   Schedule,
@@ -79,37 +80,6 @@ export default function TeacherDashboard() {
     fetchClasses(user!);
     fetchSubjects();
   }, []);
-
-  const [classAnnouncements, setClassAnnouncements] = useState([
-    {
-      id: "ann-1",
-      title: "Math Test Next Week",
-      details: "Prepare for the algebra test scheduled for next Friday",
-      classId: "class-1",
-      className: "Grade 10A",
-      createdAt: "2024-01-20",
-      priority: "High",
-      targetAudience: "Students",
-      createdBy: "Jane Teacher",
-    },
-  ]);
-
-  const [schedules, setSchedules] = useState([
-    {
-      id: "sched-1",
-      title: "Mathematics Class",
-      description: "Regular mathematics class",
-      date: "2024-01-22",
-      time: "09:00",
-      duration: "1 hour",
-      classId: "class-1",
-      className: "Grade 10A",
-      subject: "Mathematics",
-      type: "Class",
-      isCompleted: false,
-      createdBy: "Jane Teacher",
-    },
-  ]);
 
   const [materials, setMaterials] = useState([
     {
@@ -603,17 +573,7 @@ export default function TeacherDashboard() {
                             <TableCell>
                               <div className="flex space-x-2">
                                 <EditScheduledEventDialog event={schedule} />
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => {
-                                    setSchedules(
-                                      schedules.filter(
-                                        (s) => s.id !== schedule.id
-                                      )
-                                    );
-                                  }}
-                                >
+                                <Button size="sm" variant="outline">
                                   <Trash2 className="w-4 h-4" />
                                 </Button>
                               </div>
@@ -634,14 +594,7 @@ export default function TeacherDashboard() {
               <h2 className="text-2xl font-bold text-blue-900">
                 Classroom Announcements
               </h2>
-              <CreateClassAnnouncementDialog
-                onAnnouncementCreated={(newAnn) =>
-                  setClassAnnouncements([
-                    ...classAnnouncements,
-                    { ...newAnn, id: Date.now().toString() },
-                  ])
-                }
-              />
+              <CreateClassAnnouncementDialog />
             </div>
 
             <Card className="border-blue-100">
@@ -657,20 +610,29 @@ export default function TeacherDashboard() {
                       <TableRow>
                         <TableHead>Title</TableHead>
                         <TableHead>Classroom</TableHead>
-                        <TableHead>Priority</TableHead>
-                        <TableHead>Target</TableHead>
-                        <TableHead>Date</TableHead>
+                        {/* <TableHead>Priority</TableHead>
+                        <TableHead>Target</TableHead> */}
+                        {/* <TableHead>Date</TableHead> */}
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {classAnnouncements.map((announcement) => (
-                        <TableRow key={announcement.id}>
-                          <TableCell className="font-medium">
-                            {announcement.title}
-                          </TableCell>
-                          <TableCell>{announcement.className}</TableCell>
-                          <TableCell>
+                      {classRooms
+                        ?.flatMap((classroom) => classroom.announcement)
+                        ?.map((announcement) => (
+                          <TableRow key={announcement.id}>
+                            <TableCell className="font-medium">
+                              {announcement?.title}
+                            </TableCell>
+                            <TableCell>
+                              {
+                                classRooms?.find(
+                                  (classroom) =>
+                                    classroom.id === announcement.classId
+                                )?.name
+                              }
+                            </TableCell>
+                            {/* <TableCell>
                             <Badge
                               variant={
                                 announcement.priority === "High"
@@ -691,38 +653,19 @@ export default function TeacherDashboard() {
                             </Badge>
                           </TableCell>
                           <TableCell>{announcement.targetAudience}</TableCell>
-                          <TableCell>{announcement.createdAt}</TableCell>
-                          <TableCell>
-                            <div className="flex space-x-2">
-                              <EditAnnouncementDialog
-                                announcement={announcement}
-                                onUpdate={(data) => {
-                                  setClassAnnouncements(
-                                    classAnnouncements.map((ann) =>
-                                      ann.id === announcement.id
-                                        ? { ...ann, ...data }
-                                        : ann
-                                    )
-                                  );
-                                }}
-                              />
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  setClassAnnouncements(
-                                    classAnnouncements.filter(
-                                      (ann) => ann.id !== announcement.id
-                                    )
-                                  );
-                                }}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                          <TableCell>{announcement.createdAt}</TableCell> */}
+                            <TableCell>
+                              <div className="flex space-x-2">
+                                <EditAnnouncementDialog
+                                  announcement={announcement}
+                                />
+                                <Button size="sm" variant="outline">
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -1924,39 +1867,36 @@ function CreateEventDialog() {
   );
 }
 
-function CreateClassAnnouncementDialog({
-  onAnnouncementCreated,
-}: {
-  onAnnouncementCreated: (announcement: any) => void;
-}) {
+function CreateClassAnnouncementDialog() {
   const [open, setOpen] = useState(false);
   const classRooms = useSchoolStore((state) => state.classrooms);
-  const [formData, setFormData] = useState({
-    title: "",
-    details: "",
-    classId: "",
-    className: "",
-    priority: "Medium",
-    targetAudience: "Students",
-    createdAt: new Date().toISOString().split("T")[0],
-    createdBy: "Jane Teacher",
-  });
+  const [classId, setClassId] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  // const [priority, setPriority] = useState<string>("")
+  // const [audience, setAudience] = useState<string>("")
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onAnnouncementCreated(formData);
-    setFormData({
-      title: "",
-      details: "",
-      classId: "",
-      className: "",
-      priority: "Medium",
-      targetAudience: "Students",
-      createdAt: new Date().toISOString().split("T")[0],
-      createdBy: "Jane Teacher",
-    });
-    setOpen(false);
-  };
+  async function handleCreateClassAnnouncement(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const title = formData.get("title");
+    const details = formData.get("details");
+    const formDetails = {
+      title,
+      details,
+      classId,
+    };
+    try {
+      const response = await api.post(
+        "/announcements/create-class-announcement",
+        formDetails
+      );
+      console.log("response:", response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1975,7 +1915,7 @@ function CreateClassAnnouncementDialog({
             Create an announcement for your classroom
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleCreateClassAnnouncement} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title" className="text-blue-700">
               Title
@@ -1983,10 +1923,7 @@ function CreateClassAnnouncementDialog({
             <Input
               id="title"
               placeholder="Enter announcement title"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
+              name="title"
               className="border-blue-200 focus:border-blue-500"
               required
             />
@@ -1996,19 +1933,7 @@ function CreateClassAnnouncementDialog({
             <Label htmlFor="classroom" className="text-blue-700">
               Classroom
             </Label>
-            <Select
-              value={formData.classId}
-              onValueChange={(value) => {
-                const selectedClassroom = classRooms.find(
-                  (c) => c.id === value
-                );
-                setFormData({
-                  ...formData,
-                  classId: value,
-                  className: selectedClassroom?.name || "",
-                });
-              }}
-            >
+            <Select onValueChange={(value) => setClassId(value)}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select classroom" />
               </SelectTrigger>
@@ -2029,24 +1954,18 @@ function CreateClassAnnouncementDialog({
             <Textarea
               id="details"
               placeholder="Enter announcement details"
-              value={formData.details}
-              onChange={(e) =>
-                setFormData({ ...formData, details: e.target.value })
-              }
+              name="details"
               className="border-blue-200 focus:border-blue-500"
               required
             />
           </div>
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <Label htmlFor="priority" className="text-blue-700">
               Priority
             </Label>
             <Select
-              value={formData.priority}
-              onValueChange={(value) =>
-                setFormData({ ...formData, priority: value })
-              }
+             
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
@@ -2057,17 +1976,14 @@ function CreateClassAnnouncementDialog({
                 <SelectItem value="Low">Low</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <Label htmlFor="targetAudience" className="text-blue-700">
               Target Audience
             </Label>
             <Select
-              value={formData.targetAudience}
-              onValueChange={(value) =>
-                setFormData({ ...formData, targetAudience: value })
-              }
+            
             >
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue />
@@ -2078,9 +1994,10 @@ function CreateClassAnnouncementDialog({
                 <SelectItem value="All">All</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
           <Button
+            disabled={loading}
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white"
           >
@@ -2094,10 +2011,8 @@ function CreateClassAnnouncementDialog({
 
 function EditAnnouncementDialog({
   announcement,
-  onUpdate,
 }: {
-  announcement: any;
-  onUpdate: (data: any) => void;
+  announcement: Announcement;
 }) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -2109,7 +2024,7 @@ function EditAnnouncementDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdate(formData);
+
     setOpen(false);
   };
 

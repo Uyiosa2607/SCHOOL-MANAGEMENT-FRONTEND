@@ -233,7 +233,7 @@ export default function AdminDashboard({
 
                             <TableCell>
                               {
-                                school?.classes?.find(
+                                school?.classrooms?.find(
                                   (c) => c.id === student.classId
                                 )?.name
                               }
@@ -756,7 +756,7 @@ function EditStudentDialog({ student }: { student: Student }) {
   const [open, setOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [classId, setClassId] = useState<string>(student.classId);
-  const classrooms = useSchoolStore((state) => state.school?.classes);
+  const classrooms = useSchoolStore((state) => state.school?.classrooms);
   const user = useSchoolStore((state) => state.user);
 
   async function handleUpdateStudent(event: FormEvent<HTMLFormElement>) {
@@ -945,7 +945,7 @@ function EditStudentDialog({ student }: { student: Student }) {
 
 // New Announcement Management Dialogs
 function CreateAnnouncementDialog() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
   async function handleCreateAnnouncement(event: FormEvent<HTMLFormElement>) {
@@ -1513,7 +1513,7 @@ function EditScheduleDialog({ schedule }: { schedule: Schedule }) {
   const [loading, setLoading] = useState<boolean>(false);
   const [type, setType] = useState<string>("");
 
-  const classrooms = useSchoolStore((state) => state.school?.classes);
+  const classrooms = useSchoolStore((state) => state.school?.classrooms);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

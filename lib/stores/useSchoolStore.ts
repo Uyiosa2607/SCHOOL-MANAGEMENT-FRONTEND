@@ -47,6 +47,7 @@ export interface Classroom {
   teacherId?: string;
   assignments: Assignment[];
   schedules: Schedule[];
+  announcement: Announcement[];
 }
 
 export interface Subject {
@@ -64,6 +65,7 @@ export interface Announcement {
   priority: string;
   targetAudience: string;
   createdAt: string;
+  classId: string;
 }
 
 export interface School {
@@ -201,7 +203,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
       const response = await api.get<Classroom[]>(
         `/class/get-classroom?classId=${user?.classId}`
       );
-      console.log("classroom records:", response);
+      console.log("classroom records:", response.data);
       set({
         classrooms: response.data,
         loading: false,
