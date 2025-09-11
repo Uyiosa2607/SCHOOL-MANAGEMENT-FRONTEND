@@ -96,6 +96,7 @@ interface Score {
   studentId: string;
   subjectId: string;
   type: string;
+  maxScore: number;
 }
 
 export interface Student {
@@ -201,7 +202,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
     set({ loading: true, error: null });
     try {
       const response = await api.get<Classroom[]>(
-        `/class/get-classroom?classId=${user?.classId}`
+        `/class/get-classroom?classId=${user?.student?.classId}`
       );
       console.log("classroom records:", response.data);
       set({

@@ -322,7 +322,7 @@ export default function TeacherDashboard() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => handleDeleteSubject(subject.id)}
+                                // onClick={() => handleDeleteSubject(subject.id)}
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
@@ -938,6 +938,7 @@ function ViewClassroomStudentsDialog({
 function ViewStudentDetailDialog({ student }: { student: Student }) {
   const [open, setOpen] = useState(false);
   const classrooms = useSchoolStore((state) => state?.classrooms);
+  const subjects = useSchoolStore((state) => state.subjects);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -1026,32 +1027,37 @@ function ViewStudentDetailDialog({ student }: { student: Student }) {
                     <TableRow>
                       <TableHead>Subject</TableHead>
                       <TableHead>Score</TableHead>
-                      <TableHead>Teacher</TableHead>
-                      <TableHead>Date</TableHead>
+                      {/* <TableHead>Teacher</TableHead>
+                      <TableHead>Date</TableHead> */}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {student.scores.map((score: any, index: number) => (
-                      <TableRow key={index}>
+                    {student?.scores?.map((score) => (
+                      <TableRow key={score.id}>
                         <TableCell className="font-medium">
-                          {score.subject}
+                          {
+                            subjects.find((sub) => sub.id === score.subjectId)
+                              ?.name
+                          }
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-2">
                             <span>
-                              {score.score}/{score.maxScore}
+                              {score.score}/{score?.maxScore}
                             </span>
                             <Badge
                               variant="outline"
                               className="bg-blue-50 text-blue-700"
                             >
-                              {Math.round((score.score / score.maxScore) * 100)}
+                              {Math.round(
+                                (score.score / score?.maxScore) * 100
+                              )}
                               %
                             </Badge>
                           </div>
                         </TableCell>
-                        <TableCell>{score.teacher}</TableCell>
-                        <TableCell>{score.date}</TableCell>
+                        {/* <TableCell>{score.teacher}</TableCell>
+                        <TableCell>{score.date}</TableCell> */}
                       </TableRow>
                     ))}
                   </TableBody>
@@ -2237,7 +2243,7 @@ function UploadMaterialDialog({
               Subject
             </Label>
             <Select
-              id="materialSubject"
+              // id="materialSubject"
               value={formData.subject}
               onValueChange={(value) =>
                 setFormData({ ...formData, subject: value })
@@ -2260,7 +2266,7 @@ function UploadMaterialDialog({
               Type
             </Label>
             <Select
-              id="materialType"
+              // id="materialType"
               value={formData.type}
               onValueChange={(value) =>
                 setFormData({ ...formData, type: value })
@@ -2732,7 +2738,7 @@ function ViewScoreDetailDialog({ score }: { score: any }) {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {scoreDetails.breakdown.map((section, index) => (
+                {scoreDetails.breakdown.map((section: any, index: any) => (
                   <div
                     key={index}
                     className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"

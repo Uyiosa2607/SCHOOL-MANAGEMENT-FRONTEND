@@ -1,8 +1,6 @@
 "use client";
 
-import type React from "react";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -45,13 +43,21 @@ import {
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
 import { Textarea } from "@/components/ui/textarea";
+import useSchoolStore from "@/lib/stores/useSchoolStore";
 
-interface StudentDashboardProps {
-  user: any;
-}
-
-export default function StudentDashboard({ user }: StudentDashboardProps) {
+export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState("subjects");
+  const user = useSchoolStore((state) => state.user);
+  const getClassRoom = useSchoolStore((state) => state.fetchClasses);
+  const classrooms = useSchoolStore((state) => state.classrooms);
+  const subjects = useSchoolStore((state) => state.subjects);
+  const classroom = classrooms?.filter(
+    (classroom) => classroom.id === user?.student?.classId
+  );
+
+  useEffect(() => {
+    getClassRoom(user!);
+  }, []);
   const [assignments, setAssignments] = useState([
     {
       id: 1,
@@ -81,30 +87,30 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
     },
   ]);
 
-  // Mock data
-  const subjects = [
-    {
-      id: 1,
-      name: "Mathematics",
-      teacher: "John Doe",
-      grade: "A-",
-      progress: 85,
-    },
-    {
-      id: 2,
-      name: "Physics",
-      teacher: "Jane Smith",
-      grade: "B+",
-      progress: 78,
-    },
-    {
-      id: 3,
-      name: "English",
-      teacher: "Bob Johnson",
-      grade: "A",
-      progress: 92,
-    },
-  ];
+  // // Mock data
+  // const subjects = [
+  //   {
+  //     id: 1,
+  //     name: "Mathematics",
+  //     teacher: "John Doe",
+  //     grade: "A-",
+  //     progress: 85,
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "Physics",
+  //     teacher: "Jane Smith",
+  //     grade: "B+",
+  //     progress: 78,
+  //   },
+  //   {
+  //     id: 3,
+  //     name: "English",
+  //     teacher: "Bob Johnson",
+  //     grade: "A",
+  //     progress: 92,
+  //   },
+  // ];
 
   const materials = [
     {
@@ -247,7 +253,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
   return (
     <DashboardLayout
       user={user}
-      onLogout={onLogout}
+      onLogout={() => {}}
       sidebarItems={sidebarItems}
       activeTab={activeTab}
       onTabChange={setActiveTab}
@@ -255,7 +261,10 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <h1 className="text-3xl font-bold">Student Dashboard</h1>
-          <Button onClick={onLogout} variant="outline">
+          <Button
+            // onClick={onLogout}
+            variant="outline"
+          >
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </Button>
@@ -270,7 +279,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                   <CardHeader>
                     <CardTitle>{subject.name}</CardTitle>
                     <CardDescription>
-                      Teacher: {subject.teacher}
+                      {/* Teacher: {subject.teacher} */}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -280,13 +289,13 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                       </span>
                       <Badge variant="outline">{subject.grade}</Badge>
                     </div>
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span>Progress</span>
                         <span>{subject.progress}%</span>
                       </div>
                       <Progress value={subject.progress} className="h-2" />
-                    </div>
+                    </div> */}
                   </CardContent>
                 </Card>
               ))}

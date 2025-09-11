@@ -4,6 +4,7 @@ import AdminDashboard from "@/components/admin-dashboard";
 import TeacherDashboard from "@/components/teacher-dashboard";
 import useSchoolStore from "@/lib/stores/useSchoolStore";
 import api from "@/lib/api";
+import StudentDashboard from "@/components/student-dashboard";
 
 export default function Dashboard() {
   const user = useSchoolStore((state) => state?.user);
@@ -33,7 +34,7 @@ export default function Dashboard() {
       case "TEACHER":
         return <TeacherDashboard />;
       case "STUDENT":
-      //   return <StudentDashboard user={user} />;
+        return <StudentDashboard />;
       case "PARENT":
       //   return <ParentDashboard user={user} />;
       case "STAFF":
