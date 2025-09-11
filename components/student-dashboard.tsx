@@ -49,11 +49,11 @@ export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState("subjects");
   const user = useSchoolStore((state) => state.user);
   const getClassRoom = useSchoolStore((state) => state.fetchClasses);
-  const classrooms = useSchoolStore((state) => state.classrooms);
+  const classrooms = useSchoolStore((state) => state.classroom);
   const subjects = useSchoolStore((state) => state.subjects);
-  const classroom = classrooms?.filter(
-    (classroom) => classroom.id === user?.student?.classId
-  );
+  // const classroom = classrooms?.filter(
+  //   (classroom) => classroom.id === user?.student?.classId
+  // );
 
   useEffect(() => {
     getClassRoom(user!);
@@ -287,7 +287,7 @@ export default function StudentDashboard() {
                       <span className="text-sm font-medium">
                         Current Grade:
                       </span>
-                      <Badge variant="outline">{subject.grade}</Badge>
+                      {/* <Badge variant="outline">{subject.grade}</Badge> */}
                     </div>
                     {/* <div className="space-y-2">
                       <div className="flex justify-between text-sm">
@@ -318,14 +318,14 @@ export default function StudentDashboard() {
                       <TableRow>
                         <TableHead>Title</TableHead>
                         <TableHead>Description</TableHead>
-                        <TableHead>Created</TableHead>
+                        {/* <TableHead>Created</TableHead>
                         <TableHead>Due Date</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>Status</TableHead> */}
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {assignments.map((assignment) => (
+                      {classrooms?.assignments.map((assignment) => (
                         <TableRow key={assignment.id}>
                           <TableCell className="font-medium">
                             {assignment.title}
@@ -333,7 +333,7 @@ export default function StudentDashboard() {
                           <TableCell className="max-w-xs truncate">
                             {assignment.description}
                           </TableCell>
-                          <TableCell>{assignment.createdAt}</TableCell>
+                          {/* <TableCell>{assignment.createdAt}</TableCell>
                           <TableCell>{assignment.dueDate}</TableCell>
                           <TableCell>
                             {getStatusBadge(assignment.status)}
@@ -352,7 +352,7 @@ export default function StudentDashboard() {
                             ) : (
                               <ViewSubmissionDialog assignment={assignment} />
                             )}
-                          </TableCell>
+                          </TableCell> */}
                         </TableRow>
                       ))}
                     </TableBody>

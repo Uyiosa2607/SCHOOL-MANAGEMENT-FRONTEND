@@ -142,6 +142,7 @@ interface SchoolState {
   classrooms: Classroom[];
   students: Student[];
   parents: Parent[];
+  classroom: Classroom | null;
   subjects: Subject[];
   schedules: Schedule[];
   teachers: Teacher[];
@@ -165,6 +166,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
   error: null,
   user: null,
   teachers: [],
+  classroom: null,
   transactions: [],
   subjects: [],
   schedules: [],
@@ -201,14 +203,27 @@ const useSchoolStore = create<SchoolState>((set) => ({
   fetchClasses: async (user: User) => {
     set({ loading: true, error: null });
     try {
-      const response = await api.get<Classroom[]>(
-        `/class/get-classroom?classId=${user?.student?.classId}`
-      );
-      console.log("classroom records:", response.data);
-      set({
-        classrooms: response.data,
-        loading: false,
-      });
+      switch (user.role) {
+        case "TEACHER":
+          let res = await api.get<Classroom[]>(
+            `/class/get-classroom?classId=${user?.student?.classId}`
+          );
+          console.log("classroom records:", res.data);
+          set({
+            classrooms: res.data,
+            loading: false,
+          });
+          break;
+        case "STUDENT":
+          let response = await api.get<Classroom>(
+            `/class/get-classroom?classId=${user?.student?.classId}`
+          );
+          console.log("classroom records:", response.data);
+          set({
+            classroom: response.data,
+            loading: false,
+          });
+      }
     } catch (err) {
       set({ error: "Failed to fetch classes", loading: false });
     }
