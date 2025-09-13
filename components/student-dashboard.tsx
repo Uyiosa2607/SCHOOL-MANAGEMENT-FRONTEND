@@ -43,12 +43,14 @@ import {
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard-layout";
 import { Textarea } from "@/components/ui/textarea";
-import useSchoolStore from "@/lib/stores/useSchoolStore";
+import useSchoolStore, { Assignment } from "@/lib/stores/useSchoolStore";
 
 export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState("subjects");
   const user = useSchoolStore((state) => state.user);
   const getClassRoom = useSchoolStore((state) => state.fetchClasses);
+  const fecthStudentInfo = useSchoolStore((state) => state.getStudent);
+  const studentInfo = useSchoolStore((state) => state.student);
   const classrooms = useSchoolStore((state) => state.classroom);
   const subjects = useSchoolStore((state) => state.subjects);
   // const classroom = classrooms?.filter(
@@ -57,6 +59,7 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     getClassRoom(user!);
+    fecthStudentInfo(user!);
   }, []);
   const [assignments, setAssignments] = useState([
     {
@@ -337,22 +340,14 @@ export default function StudentDashboard() {
                           <TableCell>{assignment.dueDate}</TableCell>
                           <TableCell>
                             {getStatusBadge(assignment.status)}
-                          </TableCell>
+                          </TableCell> */}
                           <TableCell>
                             {assignment.status === "Pending" ? (
-                              <SubmitAssignmentDialog
-                                assignment={assignment}
-                                onSubmit={(submissionData) =>
-                                  handleAssignmentSubmit(
-                                    assignment.id,
-                                    submissionData
-                                  )
-                                }
-                              />
+                              <SubmitAssignmentDialog assignment={assignment} />
                             ) : (
                               <ViewSubmissionDialog assignment={assignment} />
                             )}
-                          </TableCell> */}
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -433,8 +428,8 @@ export default function StudentDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {attendance.map((record, index) => (
-                        <TableRow key={index}>
+                      {studentInfo?.attendance?.map((record) => (
+                        <TableRow key={record.id}>
                           <TableCell>{record.date}</TableCell>
                           <TableCell>{record.subject}</TableCell>
                           <TableCell>
@@ -473,9 +468,9 @@ export default function StudentDashboard() {
                         <TableHead>Room</TableHead>
                       </TableRow>
                     </TableHeader>
-                    <TableBody>
-                      {schedule.map((item, index) => (
-                        <TableRow key={index}>
+                    {/* <TableBody>
+                      {classrooms?.schedules?.map((schedule) => (
+                        <TableRow key={schedule.id}>
                           <TableCell className="font-medium">
                             {item.day}
                           </TableCell>
@@ -485,7 +480,7 @@ export default function StudentDashboard() {
                           <TableCell>{item.room}</TableCell>
                         </TableRow>
                       ))}
-                    </TableBody>
+                    </TableBody> */}
                   </Table>
                 </div>
               </CardContent>
@@ -545,13 +540,7 @@ export default function StudentDashboard() {
   );
 }
 
-function SubmitAssignmentDialog({
-  assignment,
-  onSubmit,
-}: {
-  assignment: any;
-  onSubmit: (data: any) => void;
-}) {
+function SubmitAssignmentDialog({ assignment }: { assignment: Assignment }) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     file: null as File | null,

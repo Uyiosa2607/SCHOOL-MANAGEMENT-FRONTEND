@@ -36,6 +36,7 @@ export interface Assignment {
   classId: string;
   description: string;
   submissions?: Submission[];
+  status?: string;
 }
 
 export interface Classroom {
@@ -99,6 +100,15 @@ interface Score {
   maxScore: number;
 }
 
+export interface Attendance {
+  id: string;
+  studentId: string;
+  subject?: string;
+  status?: string;
+  time?: string;
+  date?: string;
+}
+
 export interface Student {
   id: string;
   fullName: string;
@@ -111,13 +121,14 @@ export interface Student {
   birthDate: string;
   guardianName: string;
   status: string;
-  attendance?: string[];
+  attendance?: Attendance[];
   scores?: Score[];
   remarks?: string[];
 }
 
 export interface User {
   id: string;
+  fullName: string;
   role: "ADMIN" | "TEACHER" | "PARENT" | "STUDENT" | "SUPER_ADMIN" | "STAFF";
   schoolId?: string;
   classId?: string;
@@ -142,14 +153,17 @@ interface SchoolState {
   classrooms: Classroom[];
   students: Student[];
   parents: Parent[];
+  student: Student | null;
   classroom: Classroom | null;
   subjects: Subject[];
+
   schedules: Schedule[];
   teachers: Teacher[];
   transactions: Transaction[];
   loading: boolean;
   error: string | null;
   fetchSchool: (user: User) => Promise<void>;
+  getStudent: (user: User) => Promise<void>;
   fetchClasses: (user: User, schoolId?: string) => Promise<void>;
   fetchStudents: (user: User, classId?: string) => Promise<void>;
   fetchSubjects: () => Promise<void>;
@@ -161,6 +175,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
   school: null,
   classrooms: [],
   students: [],
+  student: null,
   parents: [],
   loading: false,
   error: null,
@@ -243,6 +258,20 @@ const useSchoolStore = create<SchoolState>((set) => ({
     }
   },
 
+  getStudent: async (user: User) => {
+    try {
+      const response = await api.get<Student>(
+        `/users/get-student?studentId=${user?.student?.id}`
+      );
+      console.log("student-info:", response.data);
+      set({
+        student: response.data,
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  },
+
   fetchStudents: async (user: User, classId?: string) => {
     if (user.role === "STUDENT") {
       set({ error: "Unauthorized access to students", loading: false });
@@ -268,6 +297,7 @@ const useSchoolStore = create<SchoolState>((set) => ({
   reset: () => {
     set({
       school: null,
+      student: null,
       classrooms: [],
       students: [],
       transactions: [],

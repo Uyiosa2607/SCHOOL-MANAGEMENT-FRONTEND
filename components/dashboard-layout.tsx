@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import useSchoolStore from "@/lib/stores/useSchoolStore";
+import { stat } from "fs";
 
 interface SidebarItem {
   id: string;
@@ -183,14 +185,16 @@ function ChangePasswordDialog({ user }: { user: any }) {
 }
 
 export default function DashboardLayout({
-  user,
   onLogout,
+  user,
   sidebarItems,
   activeTab,
   onTabChange,
   children,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  console.log(user);
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -229,15 +233,15 @@ export default function DashboardLayout({
         <div className="p-6 border-b flex-shrink-0">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
-              {/* <span className="text-sm font-medium">
-                {user.name
+              <span className="text-sm font-medium">
+                {user.fullName
                   .split(" ")
                   .map((n: string) => n[0])
                   .join("")}
-              </span> */}
+              </span>
             </div>
             <div>
-              <p className="font-medium">{user.name}</p>
+              <p className="font-medium">{user.fullName}</p>
               <p className="text-sm text-gray-500 capitalize">
                 {user.role.toLowerCase()}
               </p>
@@ -281,7 +285,7 @@ export default function DashboardLayout({
 
           <div className="flex items-center space-x-4 ml-auto">
             <span className="text-sm text-gray-600">
-              Welcome back, {user.name}
+              Welcome back, {user.fullName}
             </span>
           </div>
         </div>
