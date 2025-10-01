@@ -21,11 +21,14 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import api from "@/lib/api";
+import useSchoolStore from "@/lib/stores/useSchoolStore";
 
 export function CreateTransactionDialog() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [type, setType] = useState<string>("");
+  const [studentId, setStudentId] = useState<string>("");
+  const students = useSchoolStore((state) => state.school?.students);
 
   async function handleCreateTransaction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,7 +42,7 @@ export function CreateTransactionDialog() {
       amount,
       date,
       type,
-      studentId: "0b8c3f89-7563-446e-a59a-8088e6a98642",
+      studentId,
     };
     try {
       setLoading(true);
@@ -75,13 +78,16 @@ export function CreateTransactionDialog() {
             <Label htmlFor="student" className="text-blue-700">
               Student
             </Label>
-            <Select>
+            <Select onValueChange={(value) => setStudentId(value)}>
               <SelectTrigger className="border-blue-200 focus:border-blue-500">
                 <SelectValue placeholder="Select student" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Alice Johnson">Alice Johnson</SelectItem>
-                <SelectItem value="Bob Smith">Bob Smith</SelectItem>
+                {students?.map((student) => (
+                  <SelectItem key={student.id} value={student.id}>
+                    {student?.fullName}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

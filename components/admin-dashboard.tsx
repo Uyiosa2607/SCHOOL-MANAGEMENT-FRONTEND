@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -76,12 +76,11 @@ interface AdminDashboardProps {
   onLogout: () => void;
 }
 
-export default function AdminDashboard({
-  user,
-  onLogout,
-}: AdminDashboardProps) {
+export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState("overview");
   const school = useSchoolStore((state) => state.school);
+  const fetchSchoolData = useSchoolStore((state) => state.fetchSchool);
+  const user = useSchoolStore((state) => state.user);
 
   // Enhanced student data with scores across subjects
   const sidebarItems = [
@@ -123,6 +122,10 @@ export default function AdminDashboard({
   const handleDeleteSchedule = (id: string) => {};
 
   const handleUpdateSchedule = (id: string, updatedData: any) => {};
+
+  useEffect(() => {
+    fetchSchoolData(user!);
+  }, []);
 
   return (
     <DashboardLayout
@@ -426,7 +429,7 @@ export default function AdminDashboard({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {school?.classrooms.map((classroom) => (
+                      {school?.classrooms?.map((classroom) => (
                         <TableRow key={classroom.id}>
                           <TableCell className="font-medium">
                             {classroom.name}

@@ -250,7 +250,8 @@ export function ViewClassroomDetailDialog({
   students: Student[] | undefined;
 }) {
   const [open, setOpen] = useState(false);
-  const newSchool = useSchoolStore((state) => state.school);
+  const school = useSchoolStore((state) => state.school);
+
   // const classroomStudents = students.filter((student) =>
   //   newSchool?.classes?.students.includes(student.id)
   // );
@@ -291,13 +292,20 @@ export function ViewClassroomDetailDialog({
                 <div>
                   <Label className="font-medium text-blue-700">Teacher:</Label>
                   <p className="text-sm text-gray-600">
-                    {classroom.teacherName}
+                    {school?.teachers.find(
+                      (teacher) => teacher.id === classroom.teacherId
+                    )?.fullName || "--no assigned teacher--"}
                   </p>
                 </div>
                 <div>
                   <Label className="font-medium text-blue-700">Students:</Label>
                   <p className="text-sm text-gray-600">
-                    {students?.length}/{classroom.capacity}
+                    {
+                      students?.filter(
+                        (students) => students.classId === classroom.id
+                      ).length
+                    }
+                    /{classroom.capacity}
                   </p>
                 </div>
                 <div>
@@ -334,13 +342,15 @@ export function ViewClassroomDetailDialog({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {students?.map((student) => (
-                      <TableRow key={student.id}>
-                        <TableCell className="font-medium">
-                          {student.fullName}
-                        </TableCell>
+                    {students
+                      ?.filter((student) => student.classId === classroom.id)
+                      ?.map((student) => (
+                        <TableRow key={student.id}>
+                          <TableCell className="font-medium">
+                            {student.fullName}
+                          </TableCell>
 
-                        {/* <TableCell>
+                          {/* <TableCell>
                           <Badge
                             variant={
                               student.status === "Active"
@@ -352,11 +362,11 @@ export function ViewClassroomDetailDialog({
                             {student.status}
                           </Badge>
                         </TableCell> */}
-                        <TableCell>
-                          <ViewStudentDetailDialog id={student.id} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                          <TableCell>
+                            <ViewStudentDetailDialog id={student.id} />
+                          </TableCell>
+                        </TableRow>
+                      ))}
                   </TableBody>
                 </Table>
               </div>

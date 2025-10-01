@@ -51,7 +51,7 @@ export default function StudentDashboard() {
   const getClassRoom = useSchoolStore((state) => state.fetchClasses);
   const fecthStudentInfo = useSchoolStore((state) => state.getStudent);
   const studentInfo = useSchoolStore((state) => state.student);
-  const classrooms = useSchoolStore((state) => state.classroom);
+  const classroom = useSchoolStore((state) => state.classroom);
   const subjects = useSchoolStore((state) => state.subjects);
   // const classroom = classrooms?.filter(
   //   (classroom) => classroom.id === user?.student?.classId
@@ -328,7 +328,7 @@ export default function StudentDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {classrooms?.assignments.map((assignment) => (
+                      {classroom?.assignments.map((assignment) => (
                         <TableRow key={assignment.id}>
                           <TableCell className="font-medium">
                             {assignment.title}
@@ -434,7 +434,7 @@ export default function StudentDashboard() {
                           <TableCell>{record.subject}</TableCell>
                           <TableCell>
                             <div className="flex items-center space-x-2">
-                              {getStatusIcon(record.status)}
+                              {/* {getStatusIcon(record.status)} */}
                               <span>{record.status}</span>
                             </div>
                           </TableCell>
@@ -461,26 +461,26 @@ export default function StudentDashboard() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Day</TableHead>
-                        <TableHead>Time</TableHead>
+                        <TableHead>Title</TableHead>
+                        {/* <TableHead>Time</TableHead> 
                         <TableHead>Subject</TableHead>
                         <TableHead>Teacher</TableHead>
-                        <TableHead>Room</TableHead>
+                        <TableHead>Room</TableHead>  */}
                       </TableRow>
                     </TableHeader>
-                    {/* <TableBody>
-                      {classrooms?.schedules?.map((schedule) => (
+                    <TableBody>
+                      {classroom?.schedules?.map((schedule) => (
                         <TableRow key={schedule.id}>
-                          <TableCell className="font-medium">
+                          {/* <TableCell className="font-medium">
                             {item.day}
-                          </TableCell>
-                          <TableCell>{item.time}</TableCell>
-                          <TableCell>{item.subject}</TableCell>
-                          <TableCell>{item.teacher}</TableCell>
-                          <TableCell>{item.room}</TableCell>
+                          </TableCell> */}
+                          <TableCell>{schedule?.title}</TableCell>
+                          {/* <TableCell>{schedule?.subject}</TableCell> */}
+                          {/* <TableCell>{schedule?.teacher}</TableCell> */}
+                          {/* <TableCell>{schedule?.room}</TableCell> */}
                         </TableRow>
                       ))}
-                    </TableBody> */}
+                    </TableBody>
                   </Table>
                 </div>
               </CardContent>
@@ -501,18 +501,18 @@ export default function StudentDashboard() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Description</TableHead>
+                        {/* <TableHead>Description</TableHead> */}
                         <TableHead>Amount</TableHead>
                         <TableHead>Date</TableHead>
                         <TableHead>Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {transactions.map((transaction) => (
+                      {studentInfo?.transactions.map((transaction) => (
                         <TableRow key={transaction.id}>
-                          <TableCell className="font-medium">
+                          {/* <TableCell className="font-medium">
                             {transaction.description}
-                          </TableCell>
+                          </TableCell> */}
                           <TableCell>{transaction.amount}</TableCell>
                           <TableCell>{transaction.date}</TableCell>
                           <TableCell>

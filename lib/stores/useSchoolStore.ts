@@ -124,6 +124,7 @@ export interface Student {
   attendance?: Attendance[];
   scores?: Score[];
   remarks?: string[];
+  transactions: Transaction[];
 }
 
 export interface User {

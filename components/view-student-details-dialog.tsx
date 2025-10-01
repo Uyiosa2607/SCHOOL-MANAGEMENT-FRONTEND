@@ -13,13 +13,21 @@ import { Eye, GraduationCap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Badge } from "./ui/badge";
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "./ui/table";
-import { Student } from "@/lib/stores/useSchoolStore";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
+import useSchoolStore, { Student } from "@/lib/stores/useSchoolStore";
 import api from "@/lib/api";
 
 export default function ViewStudentDetailDialog({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [student, setStudent] = useState<Student | null>(null);
+  const school = useSchoolStore((state) => state.school);
 
   async function getStudentDetails() {
     try {
@@ -133,10 +141,14 @@ export default function ViewStudentDetailDialog({ id }: { id: string }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {/* {student.scores.map((score: any, index: number) => (
+                    {student?.scores?.map((score: any, index: number) => (
                       <TableRow key={index}>
                         <TableCell className="font-medium">
-                          {score.subject}
+                          {
+                            school?.subjects.find(
+                              (subject) => subject.id === score.subjectId
+                            )?.name
+                          }
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-2">
@@ -155,7 +167,7 @@ export default function ViewStudentDetailDialog({ id }: { id: string }) {
                         <TableCell>{score.teacher}</TableCell>
                         <TableCell>{score.date}</TableCell>
                       </TableRow>
-                    ))} */}
+                    ))}
                   </TableBody>
                 </Table>
               </div>
